@@ -43,7 +43,7 @@ Write in metric, UK or US units: `200 g`, `1 lb 4 oz`, `1 1/2 cups`, `2-3`, `2 x
 
 ## Change the conversions
 
-Edit `conversions.md` to add units, ingredient weights or counted words.
+Edit `conversions.md` to add units, ingredient weights or counted words. If the app mistakes one ingredient for another, such as rice flour for rice, add its full name there too.
 
 ## Change the tag groups
 

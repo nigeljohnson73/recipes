@@ -36,7 +36,7 @@ export function loadConversions(md) {
   }
   // Ingredient weights can use any unit, so they are read once all the units are known.
   for (const [where, text] of pending) {
-    if (where === 'measured by volume') { for (const n of text.split(',')) addWeight(n, null); continue; }
+    if (where === 'measured by volume' || where === 'look-alikes') { for (const n of text.split(',')) addWeight(n, null); continue; }
     if (where !== 'ingredient weights') continue;
     const m = text.match(/^(.+?):\s*(.+?)\s*=\s*(.+)$/);
     const a = m && measure(m[2]), b = m && measure(m[3]);
@@ -57,7 +57,9 @@ function addWeight(name, perMl) {
   if (n) weights.push({ re: new RegExp(`\\b${escape(n)}(?:s|es)?(?![\\p{L}])`, 'giu'), length: n.length, perMl });
 }
 // Grams per ml; null when it should stay a volume; undefined when nobody has said.
-// The match nearest the end of the name wins, so "peanut oil" is an oil and "milk chocolate chips" are chips.
+// The match nearest the end of the name wins, so "peanut oil" is an oil; if two end together, the longer wins,
+// so "rice flour" is not plain flour. Names that rule gets wrong are listed in conversions.md, under
+// "Names that contain another ingredient" and "Look-alikes"; tests/names.test.mjs checks the common ones.
 export function weightOf(name) {
   let best;
   for (const w of weights) for (const m of name.matchAll(w.re)) {
