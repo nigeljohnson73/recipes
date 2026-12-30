@@ -198,18 +198,22 @@ footer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.6rem;
   .menu .serves { grid-row: auto; grid-column: auto; } .menu li > .link { grid-column: 3; }
 }
 @media (max-width: 30rem) {
-  .jump { gap: 1.1rem; }
-  .jump .long { display: none; }
+  .jump { gap: .9rem; }
   .units span { padding: .45rem .65rem; }
   .part > header p { display: none; }
   .step > header { flex-wrap: wrap; column-gap: .8rem; row-gap: 0; }
   .step h3 { flex-basis: 100%; }
+}
+@media (max-width: 25rem) {
+  .jump { gap: .7rem; }
+  .jump button { font-size: .85rem; padding-block: .95rem; }
 }
 @media (max-width: 22rem) {
   .top { gap: .2rem; }
   .units span { padding-inline: .4rem; }
   .home { font-size: 1.15rem; }
   .shop { font-size: .85rem; gap: .25rem; padding-left: 0; } .shop b { min-width: 1.2rem; padding: 0 .2rem; }
-  .jump { gap: .8rem; }
+  .jump { gap: .5rem; }
+  .jump button { font-size: .78rem; padding-block: 1.05rem; }
 }
 @media print { .top, .jump, footer, .finish { display: none; } }
