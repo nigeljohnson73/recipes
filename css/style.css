@@ -84,12 +84,17 @@ input[type="checkbox"]::after { content: ""; width: .38rem; height: .75rem; marg
 input[type="checkbox"]:checked { background: var(--rim); }
 input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 
-.items label { display: flex; gap: .75rem; align-items: flex-start; padding: .5rem 0; cursor: pointer; }
-.items b { font-weight: 700; white-space: nowrap; }
+/* Ingredients line up in columns: tick box, amount (right-aligned), name (left-aligned, and so are its wrapped lines) */
+.items { display: grid; grid-template-columns: auto fit-content(11rem) 1fr; }
+.items li, .items label { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+.items label { align-items: start; padding: .5rem 0; cursor: pointer; }
+.items input { margin-right: .75rem; }
+.items .amount { font-weight: 700; text-align: right; }
+.items .amount:not(:empty) { padding-right: .5rem; }
 .items i { font-style: normal; color: var(--soft); }
-.items .text { padding-top: .02rem; }
-.totals { columns: 19rem; column-gap: 2.5rem; margin-top: .6rem; }
-.totals li { break-inside: avoid; border-bottom: 1px solid var(--line); }
+.totals { display: grid; grid-template-columns: auto fit-content(11rem) 1fr; margin-top: .6rem; }
+.totals .items { display: contents; }
+.totals li { border-bottom: 1px solid var(--line); }
 
 /* The enamel tray: one per step, holding that step's portions */
 .trays { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.1rem; margin-top: 1rem; align-items: start; }
@@ -100,8 +105,8 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 .step h3 { font-size: 1.35rem; line-height: 1.25; }
 .step .mins { font-weight: 600; color: var(--soft); white-space: nowrap; }
 .step .body { display: grid; gap: .8rem 2.5rem; margin-top: .7rem; }
-.uses { border-left: 4px solid var(--rim); padding-left: 1rem; align-self: start; display: grid; gap: .5rem; }
-.uses li { padding-left: 1.3rem; text-indent: -1.3rem; line-height: 1.35; }   /* wrapped lines sit in from the next ingredient */
+.uses { border-left: 4px solid var(--rim); padding-left: 1rem; align-self: start; align-content: start; row-gap: .5rem; line-height: 1.35; }
+.uses.items { grid-template-columns: fit-content(11rem) 1fr; }
 .prose { max-width: 62ch; font-size: 1.1rem; line-height: 1.55; }
 .prose > * + * { margin-top: .8rem; }
 .prose ol, .prose ul { padding-left: 1.4rem; }
@@ -135,7 +140,9 @@ footer { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding-block: 1.2re
   .tags { gap: 1.4rem; }
   .filter summary { display: none; }
   .front .notice { grid-column: 1 / -1; }
-  .step .body.split { grid-template-columns: 17rem 1fr; }
+  .step .body.split { grid-template-columns: 20rem 1fr; }
+  .totals { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; align-items: start; }
+  .totals .items { display: grid; }
 }
 @media (max-width: 30rem) {
   .units span { padding: .45rem .65rem; }

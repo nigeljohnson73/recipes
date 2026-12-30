@@ -40,7 +40,8 @@ test('adds up across steps', () => {
 });
 test('never loses amounts it cannot combine', () => {
   assert.deepEqual(total(['100 g spinach', '1 handful spinach'], 'metric'), ['100 g + 1 handful spinach']);
-  assert.deepEqual(total(['1 tsp salt', 'salt, to taste'], 'metric'), ['6 g (1 tsp), plus extra salt']);
+  assert.deepEqual(total(['1 tsp salt', 'salt, to taste'], 'metric'), ['6 g (1 tsp) salt']);
+  assert.equal(addUp(['1 tsp salt', 'salt, to taste'].map(p), 'metric')[0].prep, 'plus extra');
   assert.deepEqual(total(['salt', 'salt, to taste'], 'metric'), ['salt']);
 });
 test('oven temperatures', () => {

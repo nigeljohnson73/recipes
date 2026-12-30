@@ -85,7 +85,18 @@ function layOut(recipe, { units, site, link }, { jsPDF, regular, bold }, scale) 
     y += after;
   }
   const heading = (text, need = 30) => { y += 5 * scale; room(need); write([{ text, bold: true }], { size: 16, after: 1.5 }); };
-  const amount = i => [i.amount && { text: `${i.amount} `, bold: true }, { text: i.name }, i.prep && { text: `, ${convertText(i.prep, units)}`, colour: SOFT }].filter(Boolean);
+  // Amounts are right-aligned in a column of their own; names, and their wrapped lines, start just after it.
+  function columns(items, w, size) {
+    font(size, true);
+    const widths = items.map(i => (i.amount ? doc.getTextWidth(printable(i.amount)) : 0)), widest = Math.max(0, ...widths), start = widest ? widest + 2 : 0;
+    return items.map((i, n) => ({
+      lines: wrap([{ text: i.name }, i.prep && { text: `, ${convertText(i.prep, units)}`, colour: SOFT }].filter(Boolean), w - start, size),
+      draw(line, k, x) {
+        if (!k && i.amount) { font(size, true); doc.text(printable(i.amount), x + widest - widths[n], y + base(size)); }
+        draw(line, x + start, size, INK);
+      },
+    }));
+  }
   const rich = text => runs(convertText(text, units), site);
   function prose(text, x, w) {
     for (const b of blocks(text)) {
@@ -108,15 +119,15 @@ function layOut(recipe, { units, site, link }, { jsPDF, regular, bold }, scale) 
   if (totals.length) {
     heading('Ingredients');
     const gap = 8, col = (width - gap) / 2, size = 11, lh = lineHeight(size);
-    const cells = totals.map(i => wrap(amount(i), col - 7, size)), half = Math.ceil(cells.length / 2);
+    const half = Math.ceil(totals.length / 2), cells = [...columns(totals.slice(0, half), col - 7, size), ...columns(totals.slice(half), col - 7, size)];
     for (let n = 0; n < half; n++) {
-      const pair = [cells[n], cells[n + half]].filter(Boolean), tall = Math.max(...pair.map(c => c.length)) * lh + 1.6;
+      const pair = [cells[n], cells[n + half]].filter(Boolean), tall = Math.max(...pair.map(c => c.lines.length)) * lh + 1.6;
       room(tall);
       const top = y;
-      pair.forEach((lines, k) => {
+      pair.forEach((cell, k) => {
         const x = PAGE.side + k * (col + gap);
         doc.setDrawColor(RIM); doc.setLineWidth(.35); doc.roundedRect(x, top + .7, 3.6, 3.6, .8, .8);
-        y = top; for (const l of lines) { draw(l, x + 7, size, INK); y += lh; }
+        y = top; cell.lines.forEach((l, line) => { cell.draw(l, line, x + 7); y += lh; });
       });
       y = top + tall;
     }
@@ -129,9 +140,9 @@ function layOut(recipe, { units, site, link }, { jsPDF, regular, bold }, scale) 
     room(lineHeight(13) + Math.min(s.ingredients.length, 6) * lineHeight(10.5) + lineHeight(11) * 2);
     if (time) { font(11, true, SOFT); doc.text(time, PAGE.w - PAGE.side, y + base(13), { align: 'right' }); }
     write([{ text: `${n + 1}. ${s.title}`, bold: true }], { size: 13, w: width - timeWidth, after: .8 });
-    for (const i of s.ingredients) {
-      wrap(amount(formatIngredient(i, units)), width - 10, 10.5).forEach((line, k) => {   // wrapped lines sit further in
-        const lh = lineHeight(10.5); room(lh); doc.setFillColor(RIM); doc.rect(PAGE.side, y, .8, lh + .1, 'F'); draw(line, PAGE.side + (k ? 10 : 5), 10.5, INK); y += lh;
+    for (const cell of columns(s.ingredients.map(i => formatIngredient(i, units)), width - 5, 10.5)) {
+      cell.lines.forEach((line, k) => {
+        const lh = lineHeight(10.5); room(lh); doc.setFillColor(RIM); doc.rect(PAGE.side, y, .8, lh + .1, 'F'); cell.draw(line, k, PAGE.side + 5); y += lh;
       });
     }
     if (s.ingredients.length) y += 1.6;

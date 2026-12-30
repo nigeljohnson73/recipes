@@ -50,7 +50,7 @@ const prose = text => blocks(text).map(b => {
   if (b.type === 'p') return `<p>${inline(b.text)}</p>`;
   return `<${b.type}>${b.items.map(i => `<li>${inline(i)}</li>`).join('')}</${b.type}>`;
 }).join('');
-const words = i => `<span class="text">${i.amount ? `<b>${esc(i.amount)}</b> ` : ''}${esc(i.name)}${i.prep ? `<i>, ${esc(convertText(i.prep, units))}</i>` : ''}</span>`;
+const words = i => `<b class="text amount">${esc(i.amount)}</b> <span class="text">${esc(i.name)}${i.prep ? `<i>, ${esc(convertText(i.prep, units))}</i>` : ''}</span>`;
 
 // Phones and tablets get the share menu; computers save the file.
 const canShareFiles = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File([''], 'a.pdf', { type: 'application/pdf' })] });
@@ -82,7 +82,7 @@ function show() {
   const box = key => `<input type="checkbox" data-key="${esc(key)}"${done.has(key) ? ' checked' : ''}>`;
   const finish = (key, label, about) => `<label class="finish">${label}<span class="hidden"> with ${esc(about)}</span>${box(key)}</label>`;
   const fold = key => (done.has(key) ? ' folded' : '');
-  const totals = addUp(r.steps.flatMap(s => s.ingredients), units);
+  const totals = addUp(r.steps.flatMap(s => s.ingredients), units), half = Math.ceil(totals.length / 2);
   const prep = r.steps.map((s, n) => [s, n]).filter(([s]) => s.ingredients.length);
   const related = r.related.map(x => index.recipes.find(y => y.id === x)).filter(Boolean);
   document.title = `${r.title} – Nosh`;
@@ -95,7 +95,7 @@ function show() {
     <nav class="jump" aria-label="Parts of this recipe"><button type="button" data-jump="ingredients">Ingredients</button><button type="button" data-jump="prep">Prep</button><button type="button" data-jump="steps">Steps</button><button type="button" class="clear" data-clear-ticks>Clear ticks</button></nav>
 
     <section class="part${fold('all:ingredients')}" id="ingredients"><header><h2>Ingredients</h2>${finish('all:ingredients', 'Got it all', 'ingredients')}</header>
-      <ul class="items totals">${totals.map(i => `<li><label>${box('i:' + i.key)}${words(i)}</label></li>`).join('')}</ul></section>
+      <div class="totals">${[totals.slice(0, half), totals.slice(half)].map(list => `<ul class="items">${list.map(i => `<li><label>${box('i:' + i.key)}${words(i)}</label></li>`).join('')}</ul>`).join('')}</div></section>
 
     <section class="part${fold('all:prep')}" id="prep"><header><h2>Mise en place</h2><p>Portion these before you start</p>${finish('all:prep', 'All ready', 'mise en place')}</header>
       <div class="trays">${prep.map(([s, n]) => `<section class="tray"><h3>${n + 1}. ${esc(s.title)}</h3><ul class="items">${s.ingredients.map((i, k) => `<li><label>${box(`p:${s.title}:${k}:${i.raw}`)}${words(formatIngredient(i, units))}</label></li>`).join('')}</ul></section>`).join('')}</div></section>

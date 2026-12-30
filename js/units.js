@@ -282,12 +282,11 @@ export function addUp(items, sys) {
     for (const p of g.packs.values()) bits.push(packed(p.pack, p.lo, p.hi, sys));
     if (g.parts.length) bits.push(measured(g.parts, g.perMl, sys));
     for (const c of g.counts.values()) bits.push(counted(c.lo, c.hi) + (c.label ? ' ' + many(c.hi, c.label) : ''));
-    let amount = bits.join(' + ');
-    if (amount && g.extra) amount += ', plus extra';
+    const amount = bits.join(' + ');
     const loose = g.counts.get('');
     let name = g.names[0];
     if (loose && loose.hi > 1) name = g.names.find(n => n.toLowerCase() !== g.key) || plural(name);
-    return { key: g.key, amount, name, prep: g.optional ? 'optional' : '' };
+    return { key: g.key, amount, name, prep: g.optional ? 'optional' : amount && g.extra ? 'plus extra' : '' };
   });
 }
 
