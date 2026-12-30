@@ -1,5 +1,5 @@
-import { parseRecipe, parseTagGroups, formatMinutes, blocks, matches } from './recipe.js';
-import { loadConversions, formatIngredient, addUp, convertText } from './units.js';
+import { parseRecipe, parseTagGroups, formatMinutes, blocks, matches, respell, usedIn, readServings, showServings, forServings, writtenFor, shoppingText } from './recipe.js';
+import { loadConversions, formatIngredient, addUp, toBuy, convertText } from './units.js';
 import { prepare, makePdf } from './pdf.js';
 
 const app = document.getElementById('app'), foot = document.getElementById('foot');
@@ -29,6 +29,42 @@ function showToast(text, action, run) {
   toast.hidden = false; toastGone = setTimeout(hideToast, 8000);
 }
 
+const makes = (r, n) => { const s = showServings(readServings(r.servings), n); return `${s.word} ${s.amount}`; };
+
+/* Servings: how many each recipe is being made for on this device. The recipe page and the shopping list share it. */
+const servingsOf = r => store.get(`serves:${r.id}`, null) || readServings(r.servings).base;
+const stepper = (r, title) => {
+  const y = readServings(r.servings), n = servingsOf(r), { word, amount, note } = showServings(y, n);
+  const button = (by, sign, label) => `<button class="round" type="button" data-serves="${esc(r.id)}" data-by="${by}" aria-label="${label}${title ? ` of ${esc(title)}` : ''}"${n + by < 1 ? ' disabled' : ''}>${sign}</button>`;
+  return `<div class="serves"><span class="soft">${word}</span>${y.base ? button(-y.step, '−', 'Fewer') : ''}<b>${esc(amount)}</b>${y.base ? button(y.step, '+', 'More') : ''}${note ? `<span class="soft">${esc(note)}</span>` : ''}</div>`;
+};
+
+/* Shopping list: the recipes on it, and what has been ticked off */
+const shopping = () => store.get('shopping', []).filter(id => index.recipes.some(r => r.id === id));
+const recipeText = new Map();     // recipe files already read, so changing a number doesn't fetch them again
+async function readRecipe(entry) {
+  const recipe = parseRecipe(await (await load(`recipes/${encodeURIComponent(entry.file)}`)).text());
+  recipeText.set(entry.id, recipe); return recipe;
+}
+function shoppingCount() {
+  const n = shopping().length, a = document.querySelector('.shop');
+  a.innerHTML = `Shopping${n ? ` <b>${n}</b>` : ''}`; a.setAttribute('aria-label', `Shopping list${n ? `, ${plural(n, 'recipe')}` : ''}`);
+}
+// More is needed of these, so a tick from before no longer means it has all been bought.
+function needMore(id) {
+  const recipe = recipeText.get(id); if (!recipe) return;
+  const keys = new Set(addUp(recipe.steps.flatMap(s => s.ingredients), units).map(i => i.key));
+  store.set('bought', store.get('bought', []).filter(k => !keys.has(k)));
+}
+function setShopping(ids) { store.set('shopping', ids); if (!ids.length) store.set('bought', []); shoppingCount(); }
+function setServings(id, n) {
+  const entry = index.recipes.find(r => r.id === id), base = readServings(entry.servings).base, before = servingsOf(entry);
+  store.set(`serves:${id}`, n === base ? null : n);
+  if (n > before) needMore(id);
+  if (open) show(); else shoppingPage();
+  say(`${entry.title}: ${makes(entry, n)}`);
+}
+
 /* Front page */
 let find = { tags: [], q: '' };
 function front(tags, q) {
@@ -39,7 +75,7 @@ function front(tags, q) {
     ${errors.length ? `<details class="notice"><summary>${plural(errors.length, 'thing')} to fix in the recipe files</summary><ul>${errors.map(p => `<li><b>${esc(p.file)}</b><br>${esc(p.message)}</li>`).join('')}</ul></details>` : ''}
     <div class="find">
       <label class="hidden" for="search">Search recipes and ingredients</label>
-      <input id="search" type="search" placeholder="Search recipes" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
+      <input id="search" type="search" placeholder="Search recipes or ingredients" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
       <details class="filter"${wide.matches || tagsOpen ? ' open' : ''}><summary></summary><nav class="tags" aria-label="Filter by tag"></nav>
         <p class="done"><button class="action" type="button" data-show-results></button></p></details>
     </div>
@@ -48,7 +84,9 @@ function front(tags, q) {
 }
 // Everything that depends on the search and the chosen tags. The search box itself is left alone, so typing isn't interrupted.
 function results() {
-  const { tags: chosen, q } = find, all = index.recipes, shown = all.filter(r => matches(r, find));
+  const { tags: chosen } = find, all = index.recipes;
+  const better = all.some(r => matches(r, { q: find.q })) ? null : respell(find.q, all), q = better ?? find.q;
+  const shown = all.filter(r => matches(r, { tags: chosen, q }));
   const known = new Set(groups.flatMap(g => g.tags)), used = new Set(all.flatMap(r => r.tags));
   const other = [...used].filter(t => !known.has(t)).sort();
   const sections = [...groups, { name: 'Other', tags: other }].map(g => ({ ...g, tags: g.tags.filter(t => used.has(t)) })).filter(g => g.tags.length);
@@ -63,7 +101,8 @@ function results() {
   app.querySelector('[data-show-results]').textContent = shown.length ? `Show ${plural(shown.length, 'recipe')}` : 'No recipes match';
   app.querySelector('.results').innerHTML = `
     <div class="found"><h1 tabindex="-1">${esc(title)}</h1>${about ? '<button class="link" type="button" data-clear>Clear</button>' : ''}</div>
-    <ul class="list">${shown.map(r => `<li><a href="#/recipe/${r.id}"><strong>${esc(r.title)}</strong><span class="time">${formatMinutes(r.minutes)}${r.timeIncomplete ? '+' : ''}</span><span class="what">${esc(r.description)}</span><span class="serves">Serves ${esc(r.servings.replace(/\s*\(.*\)$/, ''))}</span></a></li>`).join('')}</ul>
+    ${better ? `<p class="respelt">Nothing matches “${esc(find.q.trim())}”, so this is for “${esc(better)}”.</p>` : ''}
+    <ul class="list">${shown.map(r => { const used = usedIn(r, q); return `<li><a href="#/recipe/${r.id}"><strong>${esc(r.title)}</strong><span class="time">${formatMinutes(r.minutes)}${r.timeIncomplete ? '+' : ''}</span><span class="what">${esc(r.description)}${used ? ` <b>Uses ${esc(used)}.</b>` : ''}</span><span class="yield">${esc(makes(r))}</span></a></li>`; }).join('')}</ul>
     ${all.length ? shown.length ? '' : '<p class="message">Nothing matches. Try fewer words, or clear the search and tags.</p>' : '<p class="message">There are no recipes yet. Add one to the recipes folder and it will appear here.</p>'}`;
   return title;
 }
@@ -96,7 +135,8 @@ async function pdf(button) {
     let file = pdfWaiting; pdfWaiting = null;
     if (!file) {
       say('Making the PDF…');
-      file = await makePdf(open.recipe, { units, site: siteUrl(), link: `${siteUrl()}#/recipe/${open.id}` });
+      const { id, recipe } = open, servings = servingsOf(index.recipes.find(r => r.id === id));
+      file = await makePdf(forServings(recipe, servings), { units, servings, site: siteUrl(), link: `${siteUrl()}#/recipe/${open.id}` });
     }
     if (!canShareFiles) {
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
@@ -109,12 +149,42 @@ async function pdf(button) {
   finally { button.disabled = false; }
 }
 
+// A part that is finished folds away. Its heading then becomes a button, for another look without unticking it.
+const heading = (level, title, folded, peeking = false) => `<h${level} data-title="${esc(title)}">${folded ? `<button class="peek" type="button" aria-expanded="${peeking}">${esc(title)}</button>` : esc(title)}</h${level}>`;
+function fold(section, on) {
+  const h = section.querySelector('header [data-title]'), bar = app.querySelector('.jump').offsetHeight;
+  section.classList.toggle('folded', on); section.classList.remove('peeking');
+  h.outerHTML = heading(h.tagName[1], h.dataset.title, on);
+  const top = section.getBoundingClientRect().top;                 // it was ticked from further down: keep it, and what comes next, in view
+  if (on && top < bar) scrollBy(0, top - bar);
+}
+const HOURS = 3600000;
+function when(time) {
+  if (!time) return 'last time';
+  const d = new Date(time), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(time).setHours(0, 0, 0, 0)) / (24 * HOURS));
+  return days < 1 ? `earlier today` : days === 1 ? 'yesterday' : `on ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`;
+}
+const allStepsDone = (r, done) => r.steps.every(s => done.has('s:' + s.title));
+function saveTicks(done) { store.set(`done:${open.id}`, [...done]); store.set(`at:${open.id}`, Date.now()); }
+function clearTicks() {
+  const { id } = open, key = `done:${id}`, before = store.get(key, []);
+  open.ask = false; store.set(key, []); show();
+  if (before.length) showToast('Ticks cleared', 'Undo', () => { store.set(key, [...new Set([...before, ...store.get(key, [])])]); if (open?.id === id) show(); });
+}
+// What depends on the ticks but isn't a tick box
+function afterTicks() {
+  const done = new Set(store.get(`done:${open.id}`, []));
+  app.querySelector('.clear').hidden = !done.size;
+  app.querySelector('.finished').hidden = !allStepsDone(open.recipe, done);
+}
+
 function show() {
   pdfWaiting = null;
-  const { id, file, recipe: r } = open, done = new Set(store.get(`done:${id}`, []));
+  const { id, file, recipe: written } = open, entry = index.recipes.find(x => x.id === id), n = servingsOf(entry);
+  const r = forServings(written, n), y = readServings(r.servings), listed = shopping().includes(id), done = new Set(store.get(`done:${id}`, []));
   const box = key => `<input type="checkbox" data-key="${esc(key)}"${done.has(key) ? ' checked' : ''}>`;
   const finish = (key, label, about) => `<label class="finish">${label}<span class="hidden"> with ${esc(about)}</span>${box(key)}</label>`;
-  const fold = key => (done.has(key) ? ' folded' : '');
+  const folded = key => (done.has(key) ? ' folded' : '');
   const totals = addUp(r.steps.flatMap(s => s.ingredients), units), half = Math.ceil(totals.length / 2);
   const prep = r.steps.map((s, n) => [s, n]).filter(([s]) => s.ingredients.length);
   const related = r.related.map(x => index.recipes.find(y => y.id === x)).filter(Boolean);
@@ -122,24 +192,58 @@ function show() {
   app.innerHTML = `<article class="recipe">
     <h1>${esc(r.title)}</h1>
     ${r.description ? `<p class="lead">${esc(r.description)}</p>` : ''}
-    <dl class="facts"><div><dt>Serves</dt><dd>${esc(r.servings)}</dd></div><div><dt>Total time</dt><dd>${r.timeIncomplete ? 'at least ' : ''}${formatMinutes(r.minutes)}</dd></div></dl>
-    <ul class="chips" aria-label="Tags">${r.tags.map(t => `<li><a class="chip" href="#/?tags=${encodeURIComponent(t)}">${esc(t)}</a></li>`).join('')}</ul>
-    <p class="actions"><button class="action" type="button" data-pdf>${pdfLabel()}</button></p>
-    <nav class="jump" aria-label="Parts of this recipe"><button type="button" data-jump="ingredients">Ingredients</button><button type="button" data-jump="prep">Mise en place</button><button type="button" data-jump="steps">Steps</button><button type="button" class="clear" data-clear-ticks aria-label="Clear ticks">Clear<span class="long"> ticks</span></button></nav>
+    <div class="facts">${stepper(entry)}<div><span class="soft">Total time</span> <b>${r.timeIncomplete ? 'at least ' : ''}${formatMinutes(r.minutes)}</b></div></div>
+    ${y.base && n !== y.base ? `<p class="scaled">${esc(writtenFor(y))} <button class="link" type="button" data-written>Back to ${y.base}</button></p>` : ''}
+    ${open.ask ? `<div class="tray ask"><p>${allStepsDone(r, done) ? 'You finished this' : 'You ticked off part of this'} ${when(store.get(`at:${id}`, 0))}.</p><p><button class="action" type="button" data-again>Start again</button><button class="link" type="button" data-carry-on>Keep the ticks</button></p></div>` : ''}
+    <nav class="jump" aria-label="Parts of this recipe"><button type="button" data-jump="ingredients">Ingredients</button><button type="button" data-jump="prep">Mise en place</button><button type="button" data-jump="steps">Steps</button><button type="button" class="clear" data-clear-ticks aria-label="Clear ticks"${done.size ? '' : ' hidden'}>Clear<span class="long"> ticks</span></button></nav>
 
-    <section class="part${fold('all:ingredients')}" id="ingredients"><header><h2>Ingredients</h2>${finish('all:ingredients', 'Got it all', 'ingredients')}</header>
+    <section class="part${folded('all:ingredients')}" id="ingredients"><header>${heading(2, 'Ingredients', done.has('all:ingredients'))}${finish('all:ingredients', 'Got it all', 'ingredients')}</header>
+      <p class="tolist">${listed ? '<a class="link" href="#/shopping">On your shopping list</a>' : '<button class="link" type="button" data-add>Add to shopping list</button>'}</p>
       <div class="totals">${[totals.slice(0, half), totals.slice(half)].map(list => `<ul class="items">${list.map(i => `<li><label>${box('i:' + i.key)}${words(i)}</label></li>`).join('')}</ul>`).join('')}</div></section>
 
-    <section class="part${fold('all:prep')}" id="prep"><header><h2>Mise en place</h2><p>Portion these before you start</p>${finish('all:prep', 'All ready', 'mise en place')}</header>
+    <section class="part${folded('all:prep')}" id="prep"><header>${heading(2, 'Mise en place', done.has('all:prep'))}<p>Portion these before you start</p>${finish('all:prep', 'All ready', 'mise en place')}</header>
       <div class="trays">${prep.map(([s, n]) => `<section class="tray"><h3>${n + 1}. ${esc(s.title)}</h3><ul class="items">${s.ingredients.map((i, k) => `<li><label>${box(`p:${s.title}:${k}:${i.raw}`)}${words(formatIngredient(i, units))}</label></li>`).join('')}</ul></section>`).join('')}</div></section>
 
     <section class="part" id="steps"><header><h2>Steps</h2></header>
-      ${r.steps.map((s, n) => `<section class="step${fold('s:' + s.title)}"><header><h3>${n + 1}. ${esc(s.title)}</h3>${!s.minutes ? '' : `<span class="mins">${formatMinutes(s.minutes)}</span>`}${finish('s:' + s.title, 'Done', s.title)}</header>
-        <div class="body${s.ingredients.length ? ' split' : ''}">${s.ingredients.length ? `<ul class="uses items">${s.ingredients.map(i => `<li>${words(formatIngredient(i, units))}</li>`).join('')}</ul>` : ''}<div class="prose">${prose(s.text)}</div></div></section>`).join('')}</section>
+      ${r.steps.map((s, n) => `<section class="step${folded('s:' + s.title)}"><header>${heading(3, `${n + 1}. ${s.title}`, done.has('s:' + s.title))}${!s.minutes ? '' : `<span class="mins">${formatMinutes(s.minutes)}</span>`}</header>
+        <div class="body${s.ingredients.length ? ' split' : ''}">${s.ingredients.length ? `<ul class="uses items">${s.ingredients.map(i => `<li>${words(formatIngredient(i, units))}</li>`).join('')}</ul>` : ''}<div class="prose">${prose(s.text)}</div></div>${finish('s:' + s.title, 'Done', s.title)}</section>`).join('')}
+      <div class="tray finished"${allStepsDone(r, done) ? '' : ' hidden'}><h3>All done. Enjoy!</h3><p><button class="action" type="button" data-again>Clear ticks for next time</button></p></div></section>
     ${r.notes ? `<section class="part"><h2>Notes</h2><div class="prose">${prose(r.notes)}</div></section>` : ''}
     ${related.length ? `<section class="part"><h2>Related recipes</h2><ul class="related">${related.map(x => `<li><a href="#/recipe/${x.id}">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
+    <section class="part"><h2>Find more like this</h2><ul class="chips" aria-label="Tags">${r.tags.map(t => `<li><a class="chip" href="#/?tags=${encodeURIComponent(t)}">${esc(t)}</a></li>`).join('')}</ul></section>
+    <p class="actions"><button class="action" type="button" data-pdf>${pdfLabel()}</button></p>
   </article>`;
-  footer(file);
+  footer(file); whereabouts();
+}
+
+/* Shopping list page */
+async function shoppingPage() {
+  open = null; document.title = 'Shopping list – Nosh';
+  const at = location.hash, entries = shopping().map(id => index.recipes.find(r => r.id === id));
+  if (!entries.length) {
+    app.innerHTML = '<article class="recipe"><h1>Shopping list</h1><p class="lead">Nothing on it yet. Open a recipe and choose “Add to shopping list”. Add several, and their ingredients are added together.</p><p class="actions"><a href="#/">See all recipes</a></p></article>';
+    return footer();
+  }
+  try { await Promise.all(entries.filter(e => !recipeText.has(e.id)).map(readRecipe)); }
+  catch { if (location.hash === at) problem('The shopping list couldn’t be loaded. Check your connection.', true); return; }
+  if (location.hash !== at) return;
+  const items = shoppingItems(entries), bought = new Set(store.get('bought', [])), half = Math.ceil(items.length / 2);
+  app.innerHTML = `<article class="recipe shoppinglist"><h1>Shopping list</h1>
+    <ul class="menu">${entries.map(e => `<li><a href="#/recipe/${e.id}">${esc(e.title)}</a>${stepper(e, e.title)}<button class="link" type="button" data-remove="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">Remove</button></li>`).join('')}</ul>
+    <section class="part"><h2>To buy</h2>
+      <div class="totals">${[items.slice(0, half), items.slice(half)].map(list => `<ul class="items">${list.map(i => `<li><label><input type="checkbox" data-buy="${esc(i.key)}"${bought.has(i.key) ? ' checked' : ''}>${words(i)}</label></li>`).join('')}</ul>`).join('')}</div></section>
+    <p class="actions"><button class="action" type="button" data-send>${sendLabel}</button><button class="link" type="button" data-empty>Clear the list</button></p></article>`;
+  footer();
+}
+const sendLabel = navigator.share ? 'Send the list' : 'Copy the list';
+const shoppingItems = entries => toBuy(entries.flatMap(e => forServings(recipeText.get(e.id), servingsOf(e)).steps.flatMap(s => s.ingredients)), units);
+// Sends only what is still to buy.
+async function send(button) {
+  const entries = shopping().map(id => index.recipes.find(r => r.id === id)), bought = new Set(store.get('bought', []));
+  const text = shoppingText(entries.map(e => ({ title: e.title, servings: makes(e, servingsOf(e)).toLowerCase() })), shoppingItems(entries).filter(i => !bought.has(i.key)));
+  if (navigator.share) { try { await navigator.share({ title: 'Shopping list', text }); } catch { /* closed without sharing */ } return; }
+  try { await navigator.clipboard.writeText(text); button.textContent = 'List copied'; } catch { button.textContent = 'Couldn’t copy the list'; }
+  setTimeout(() => { button.textContent = sendLabel; }, 3000);
 }
 
 /* About page */
@@ -149,7 +253,7 @@ function about() {
   const b = index.build, when = new Date(b.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   app.innerHTML = `<article class="recipe about">
     <h1>About Nosh</h1>
-    <p class="lead">${plural(index.recipes.length, 'recipe')}, with shopping totals, a prep list and steps you can tick off as you cook.</p>
+    <p class="lead">${plural(index.recipes.length, 'recipe')}, with shopping totals, a prep list and steps you can tick off as you cook. Change how many people you’re feeding and the amounts follow. Add several recipes to the shopping list and it adds them together.</p>
     <section class="part"><h2>Share it</h2>
       <div class="share"><img src="qr.svg" alt="QR code that opens this site" width="240" height="240">
         <div class="prose"><p>Point a phone camera at the code to open the site, or send the link.</p>
@@ -159,6 +263,8 @@ function about() {
       <div class="prose"><p><strong>iPhone or iPad:</strong> open the site in Safari, tap Share, then Add to Home Screen.</p>
       <p><strong>Android:</strong> open the site in Chrome, tap the ⋮ menu, then Add to Home screen or Install app.</p>
       <p>It keeps a copy of every recipe, so it works without a signal.</p></div></section>
+    ${index.repo ? `<section class="part"><h2>Look after it</h2>
+      <ul class="related"><li><a href="https://github.com/${esc(index.repo)}/edit/main/conversions.md">Edit conversions</a></li><li><a href="https://github.com/${esc(index.repo)}/edit/main/tags.md">Edit tag groups</a></li></ul></section>` : ''}
     <section class="part"><h2>Version</h2>
       <div class="prose"><p><strong>${esc(b.version)}</strong>, published ${when}${index.repo && b.commit ? ` (<a href="https://github.com/${esc(index.repo)}/commit/${esc(b.commit)}">see what changed</a>)` : ''}</p></div></section>
   </article>`;
@@ -172,7 +278,7 @@ async function share(button) {
   setTimeout(() => { button.textContent = 'Copy link'; }, 3000);
 }
 
-const problem = text => { open = null; app.innerHTML = `<div class="message"><p>${text}</p><p><a href="#/">See all recipes</a></p></div>`; };
+const problem = (text, retry) => { open = null; app.innerHTML = `<div class="message"><p>${text}</p>${retry ? '<p><button class="action" type="button" data-retry>Try again</button></p>' : ''}<p><a href="#/">See all recipes</a></p></div>`; };
 
 async function footer(file) {
   const base = index.repo && `https://github.com/${index.repo}`;
@@ -180,7 +286,7 @@ async function footer(file) {
   if (!base) { foot.innerHTML = info; return; }
   foot.innerHTML = file
     ? `<a href="${esc(`${base}/edit/main/recipes/${encodeURIComponent(file)}`)}">Edit this recipe</a>${info}`
-    : `<a href="${base}/new/main/recipes?filename=new-recipe.md" data-new>Add a recipe</a><a href="${base}/edit/main/conversions.md">Edit conversions</a><a href="${base}/edit/main/tags.md">Edit tag groups</a>${info}`;
+    : `<a href="${base}/new/main/recipes?filename=new-recipe.md" data-new>Add a recipe</a>${info}`;
   if (!file) try {
     const template = await (await load('recipes/_template.md')).text(), a = foot.querySelector('[data-new]');
     if (a) a.href += `&value=${encodeURIComponent(template)}`;
@@ -193,18 +299,37 @@ async function route() { await go(); shownHash = location.hash; stayAwake(); }
 async function go() {
   const hash = location.hash.slice(1) || '/', [path, query = ''] = hash.split('?');
   if (path === '/about') return about();
+  if (path === '/shopping') return shoppingPage();
   const m = path.match(/^\/recipe\/(.+)$/);
   const params = new URLSearchParams(query);
   if (!m) return front((params.get('tags') || '').split(',').filter(Boolean), params.get('q') || '');
   const entry = index.recipes.find(r => r.id === decodeURIComponent(m[1]));
   if (!entry) return problem('That recipe isn’t here. It may have been renamed or removed.');
+  // On a slow connection, shows straight away that the tap worked.
+  const slow = setTimeout(() => {
+    if (location.hash.slice(1) !== hash) return;
+    open = null; app.innerHTML = `<article class="recipe"><h1>${esc(entry.title)}</h1>${entry.description ? `<p class="lead">${esc(entry.description)}</p>` : ''}<p class="loading" role="status">Loading the recipe…</p></article>`; scrollTo(0, 0);
+  }, 200);
   try {
-    const recipe = parseRecipe(await (await load(`recipes/${encodeURIComponent(entry.file)}`)).text());
+    const recipe = await readRecipe(entry);
+    clearTimeout(slow);
     if (location.hash.slice(1) !== hash) return;     // moved on while it was loading
-    open = { id: entry.id, file: entry.file, recipe }; show();
+    // Ticks from a while ago are probably from the last time this was cooked.
+    const ask = store.get(`done:${entry.id}`, []).length > 0 && Date.now() - store.get(`at:${entry.id}`, 0) > 3 * HOURS;
+    open = { id: entry.id, file: entry.file, recipe, ask }; show();
     prepare().catch(() => { /* tried again when the button is tapped */ });
-  } catch { problem('This recipe couldn’t be loaded. Check your connection and try again.'); }
+  } catch { clearTimeout(slow); if (location.hash.slice(1) === hash) problem('This recipe couldn’t be loaded. Check your connection.', true); }
 }
+// Marks the part of the recipe being read in the bar at the top.
+function whereabouts() {
+  const buttons = app.querySelectorAll('[data-jump]'); if (!buttons.length) return;
+  const line = innerHeight * .4, atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  const passed = [...buttons].filter(b => { const t = document.getElementById(b.dataset.jump).getBoundingClientRect(); return t.top < line; });
+  const now = scrollY < 40 ? null : atEnd ? buttons[buttons.length - 1] : passed.at(-1);
+  for (const b of buttons) if (b === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+}
+let looking = 0;
+addEventListener('scroll', () => { looking ||= requestAnimationFrame(() => { looking = 0; whereabouts(); }); }, { passive: true });
 // Remembers how far down each page was, so that Back (or a reload) returns to the same place. Following a link starts at the top.
 const places = (() => { try { return JSON.parse(sessionStorage.getItem('places')) || {}; } catch { return {}; } })();
 history.scrollRestoration = 'manual';
@@ -246,19 +371,48 @@ app.addEventListener('click', e => {
   else if (b.dataset.jump) document.getElementById(b.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   else if ('share' in b.dataset) share(b);
   else if ('pdf' in b.dataset) pdf(b);
-  else if ('clearTicks' in b.dataset) {
-    const key = `done:${open.id}`, before = store.get(key, []);
-    if (!before.length) return;
-    store.set(key, []); show(); app.querySelector('.clear').focus({ preventScroll: true });
-    showToast('Ticks cleared', 'Undo', () => { store.set(key, [...new Set([...before, ...store.get(key, [])])]); if (open) show(); });
+  else if ('clearTicks' in b.dataset) { clearTicks(); app.querySelector('[data-jump]').focus({ preventScroll: true }); }
+  else if ('again' in b.dataset) { clearTicks(); scrollTo(0, 0); app.focus({ preventScroll: true }); }
+  else if ('carryOn' in b.dataset) { store.set(`at:${open.id}`, Date.now()); open.ask = false; app.querySelector('.ask').remove(); app.focus({ preventScroll: true }); }
+  else if ('retry' in b.dataset) { b.disabled = true; b.textContent = 'Trying…'; route(); }
+  else if (b.dataset.serves) {
+    const { serves: id, by } = b.dataset, y = scrollY;
+    setServings(id, servingsOf(index.recipes.find(r => r.id === id)) + Number(by)); scrollTo(0, y);
+    const again = sign => app.querySelector(`[data-serves="${CSS.escape(id)}"][data-by="${sign * Number(by)}"]`);
+    (again(1).disabled ? again(-1) : again(1)).focus({ preventScroll: true });
+  } else if ('written' in b.dataset) { setServings(open.id, readServings(open.recipe.servings).base); app.querySelector('.round').focus({ preventScroll: true }); }
+  else if ('add' in b.dataset) {
+    needMore(open.id); setShopping([...shopping(), open.id]); say('Added to the shopping list');
+    b.closest('p').innerHTML = '<a class="link" href="#/shopping">On your shopping list</a>'; app.querySelector('.tolist a').focus({ preventScroll: true });
+  } else if (b.dataset.remove || 'empty' in b.dataset) {
+    const before = shopping(), bought = store.get('bought', []), gone = b.dataset.remove;
+    setShopping(gone ? before.filter(id => id !== gone) : []); shoppingPage(); app.focus({ preventScroll: true });
+    showToast(gone ? 'Recipe removed' : 'List cleared', 'Undo', () => { setShopping(before); store.set('bought', bought); if (location.hash === '#/shopping') shoppingPage(); });
+  } else if ('send' in b.dataset) send(b);
+  else if (b.classList.contains('peek')) {
+    const on = b.closest('section').classList.toggle('peeking'); b.setAttribute('aria-expanded', on);
   }
 });
 app.addEventListener('change', e => {
-  const key = e.target.dataset.key; if (!key || !open) return;
-  const done = new Set(store.get(`done:${open.id}`, []));
-  if (e.target.checked) done.add(key); else done.delete(key);
-  store.set(`done:${open.id}`, [...done]);
-  if (e.target.closest('.finish')) e.target.closest('section').classList.toggle('folded', e.target.checked);
+  const { key, buy } = e.target.dataset, on = e.target.checked;
+  if (buy) { const b = new Set(store.get('bought', [])); if (on) b.add(buy); else b.delete(buy); return store.set('bought', [...b]); }
+  if (!key || !open) return;
+  hideToast();
+  const done = new Set(store.get(`done:${open.id}`, [])), section = e.target.closest('.part, .step');
+  if (on) done.add(key); else done.delete(key);
+  if (e.target.closest('.finish')) fold(section, on);
+  else {
+    // The last thing ticked finishes the whole part; unticking anything reopens it.
+    const all = section.closest('.part').querySelector('.finish input'), part = section.closest('.part');
+    const every = [...part.querySelectorAll('.items input')].every(i => i.checked);
+    const finish = yes => { all.checked = yes; if (yes) done.add(all.dataset.key); else done.delete(all.dataset.key); fold(part, yes); };
+    if (on && every && !all.checked) {
+      finish(true); all.focus({ preventScroll: true });
+      const { id } = open;
+      showToast(part.id === 'prep' ? 'All ready' : 'Got it all', 'Undo', () => { const d = new Set(store.get(`done:${id}`, [])); d.delete(key); d.delete(all.dataset.key); store.set(`done:${id}`, [...d]); if (open?.id === id) show(); });
+    } else if (!on && all.checked) finish(false);
+  }
+  saveTicks(done); afterTicks();
 });
 
 app.addEventListener('toggle', e => { if (e.target.matches('.filter') && !wide.matches) tagsOpen = e.target.open; }, true);
@@ -270,7 +424,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 /* Settings */
 for (const input of document.querySelectorAll('[name="units"]')) {
   input.checked = input.value === units;
-  input.addEventListener('change', () => { units = input.value; store.set('units', units); if (open) { const y = scrollY; show(); scrollTo(0, y); } });
+  input.addEventListener('change', async () => { units = input.value; store.set('units', units); const y = scrollY; if (open) show(); else if (location.hash === '#/shopping') await shoppingPage(); scrollTo(0, y); });
 }
 const themeButton = document.querySelector('.theme'), device = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => (document.documentElement.dataset.theme || (device.matches ? 'dark' : 'light')) === 'dark';
@@ -282,5 +436,5 @@ device.addEventListener('change', label); label();
 
 try {
   const [i, tags, conversions] = await Promise.all([load('index.json').then(r => r.json()), load('tags.md').then(r => r.text()), load('conversions.md').then(r => r.text())]);
-  index = i; groups = parseTagGroups(tags); loadConversions(conversions); await route(); scrollTo(0, places[location.hash] || 0);
-} catch { app.innerHTML = '<p class="message">The recipes couldn’t be loaded. Check your connection and refresh the page.</p>'; }
+  index = i; groups = parseTagGroups(tags); loadConversions(conversions); shoppingCount(); await route(); scrollTo(0, places[location.hash] || 0);
+} catch { app.innerHTML = '<div class="message"><p>The recipes couldn’t be loaded. Check your connection.</p><p><button class="action" type="button" onclick="location.reload()">Try again</button></p></div>'; }

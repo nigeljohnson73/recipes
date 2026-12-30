@@ -63,7 +63,7 @@ The front page shows tags in these groups. A tag that isn't listed here still wo
 - dairy-free
 
 ## Good for
-- 5*
+- favourites
 - quick
 - comfort food
 - batch cooking

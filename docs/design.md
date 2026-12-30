@@ -19,4 +19,10 @@
 
 - Installs as an app on phones (`manifest.webmanifest`). `sw.js` keeps a copy for use without a signal, and always tries the network first.
 
-**Not included:** serving scaling, accounts, timers.
+- Servings can be changed on a recipe or the shopping list, which share one number per recipe per device. Only the ingredient lists are scaled; the page says the instructions, times and tin sizes are not.
+- `servings: 12 (skewers)` reads as "Makes 12 skewers". A size, as in `6 (180 ml ramekins)`, stays "Serves 6".
+- The shopping list adds up several recipes, rounds whole things up and leaves out tap water. Asking for more unticks what is needed again.
+- Ticks more than three hours old are questioned when a recipe is opened, so the next cook doesn't start with folded steps.
+- Search accepts small spelling slips, but only when the words as typed find nothing.
+
+**Not included:** accounts, timers.

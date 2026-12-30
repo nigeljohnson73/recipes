@@ -1,6 +1,6 @@
 // Makes a PDF of one recipe, on the device. jsPDF does the file format; this file does the layout.
 import { formatIngredient, addUp, convertText } from './units.js';
-import { blocks, formatMinutes } from './recipe.js';
+import { blocks, formatMinutes, readServings, showServings, writtenFor } from './recipe.js';
 
 const INK = '#17213a', SOFT = '#536079', LINE = '#d3dcea', RIM = '#2348a5';
 const PAGE = { w: 210, h: 297, side: 18, top: 18, bottom: 20 };     // A4, in mm
@@ -48,7 +48,7 @@ export async function makePdf(recipe, options) {
   return new File([best.doc.output('blob')], fileName(recipe.title), { type: 'application/pdf' });
 }
 
-function layOut(recipe, { units, site, link }, { jsPDF, regular, bold }, scale) {
+function layOut(recipe, { units, site, link, servings }, { jsPDF, regular, bold }, scale) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true, putOnlyUsedFonts: true });
   doc.addFileToVFS('regular.ttf', regular); doc.addFont('regular.ttf', 'Cabin', 'normal');
   doc.addFileToVFS('bold.ttf', bold); doc.addFont('bold.ttf', 'Cabin', 'bold');
@@ -111,7 +111,9 @@ function layOut(recipe, { units, site, link }, { jsPDF, regular, bold }, scale) 
 
   write([{ text: recipe.title, bold: true }], { size: 26, after: 1.5 });
   if (recipe.description) write([{ text: recipe.description }], { size: 12, colour: SOFT, after: 2 });
-  write([{ text: 'Serves ', colour: SOFT }, { text: recipe.servings, bold: true }, { gap: 8 }, { text: 'Total time ', colour: SOFT }, { text: (recipe.timeIncomplete ? 'at least ' : '') + formatMinutes(recipe.minutes), bold: true }], { after: 2.5 });
+  const yields = readServings(recipe.servings), makes = showServings(yields, servings);
+  write([{ text: `${makes.word} `, colour: SOFT }, { text: makes.amount, bold: true }, makes.note && { text: ` (${makes.note})` }, { gap: 8 }, { text: 'Total time ', colour: SOFT }, { text: (recipe.timeIncomplete ? 'at least ' : '') + formatMinutes(recipe.minutes), bold: true }].filter(Boolean), { after: 2.5 });
+  if (yields.base && servings && servings !== yields.base) write([{ text: writtenFor(yields), colour: SOFT }], { size: 10, after: 2 });
   doc.setDrawColor(RIM); doc.setLineWidth(.8); doc.line(PAGE.side, y, PAGE.w - PAGE.side, y);
 
   // Ingredients: two columns with boxes to tick, filled down the left and then the right

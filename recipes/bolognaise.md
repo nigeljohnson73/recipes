@@ -2,7 +2,7 @@
 title: Bolognaise sauce
 description: A generic ragu that can be used on spaghetti, or as part of a lasagne.
 servings: 4
-tags: [mains, sauces, beef mince, 5*, pasta, italian]
+tags: [mains, sauces, beef mince, favourites, pasta, italian]
 ---
 
 ## Fry the onion (12 min)

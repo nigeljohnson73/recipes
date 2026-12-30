@@ -2,7 +2,7 @@
 title: Maple soy chicken
 description: Perfect with rice, or some veg, or both.
 servings: 4
-tags: [mains, chicken, 5*]
+tags: [mains, chicken, favourites]
 ---
 
 ## Coat the chicken (8 min)

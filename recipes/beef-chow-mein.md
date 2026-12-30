@@ -2,7 +2,7 @@
 title: Beef chow mein
 description: A hearty and reasonably quick Chinese feast.
 servings: 2
-tags: [mains, beef, chinese, 5*]
+tags: [mains, beef, chinese, favourites]
 ---
 
 ## Chill the steak (30 min)

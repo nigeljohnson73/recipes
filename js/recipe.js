@@ -1,5 +1,5 @@
 // Turns a recipe's markdown into something the app can show, and explains any mistakes.
-import { parseIngredient, toNumber } from './units.js';
+import { parseIngredient, toNumber, scale } from './units.js';
 
 export const slug = s => s.replace(/\.md$/i, '').normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -61,6 +61,28 @@ export function parseRecipe(source) {
   return out;
 }
 
+/* Servings: “4”, “4-6”, “12 (skewers)” (which makes 12 skewers) or “6 (180 ml ramekins)” */
+export function readServings(text) {
+  const m = text.trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?\s*(?:\((.*)\))?$/);
+  if (!m || !Number(m[1])) return { base: null, text };
+  const base = Number(m[1]), top = Number(m[2] || m[1]), about = (m[3] || '').trim();
+  const thing = /^[a-z]/i.test(about) ? about.match(/^(.*?)(?=,| with | or |$)/)[0] : '';
+  return { base, top, thing, note: about.slice(thing.length).replace(/^[,\s]+/, ''), step: base >= 8 ? Math.round(base / 4) : 1 };
+}
+export function showServings(s, n = s.base) {
+  if (!s.base) return { word: 'Serves', amount: s.text, note: '' };
+  const top = Math.round(s.top * n / s.base), size = /^\d+ ?(ml|cm|g|inch)\b/.test(s.note);
+  return { word: s.thing ? 'Makes' : 'Serves', amount: `${n}${top > n ? `–${top}` : ''}${s.thing ? ` ${s.thing}` : ''}`, note: n === s.base || size ? s.note : '' };
+}
+// Said whenever the amounts have been changed: the instructions themselves are not rewritten.
+export const writtenFor = s => { const o = showServings(s); return `The recipe ${o.word === 'Makes' ? 'makes' : 'is written for'} ${o.amount}. Cooking times, pan sizes and any amounts in the instructions haven’t been changed.`; };
+export function forServings(recipe, n) {
+  const { base } = readServings(recipe.servings);
+  if (!base || !n || n === base) return recipe;
+  return { ...recipe, steps: recipe.steps.map(s => ({ ...s, ingredients: s.ingredients.map(i => scale(i, n / base)) })) };
+}
+export const shoppingText = (recipes, items) => ['Shopping list', ...recipes.map(r => `${r.title} (${r.servings})`), '', ...items.map(i => `• ${[i.amount, i.name].filter(Boolean).join(' ')}${i.prep ? ` (${i.prep})` : ''}`)].join('\n');
+
 // The text of a step or note, as headings, paragraphs and lists.
 export function blocks(text) {
   const out = [];
@@ -83,6 +105,34 @@ export function matches(r, { tags = [], q = '' }) {
   if (!tags.every(t => r.tags.includes(t))) return false;
   const text = plain([r.title, r.description, ...r.tags, ...(r.ingredients || [])].join(' '));
   return plain(q).split(/\s+/).every(w => text.includes(w));
+}
+
+// How many letters need adding, removing, changing or swapping to turn one word into another.
+function slips(a, b) {
+  const d = [...Array(a.length + 1)].map((_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+// The search with small spelling slips put right, or null when there is nothing close.
+export function respell(q, recipes) {
+  const count = new Map(), asked = plain(q).split(/\s+/).filter(Boolean);
+  for (const r of recipes) for (const w of new Set(plain([r.title, r.description, ...r.tags, ...(r.ingredients || [])].join(' ')).split(/[^a-z0-9]+/))) if (w) count.set(w, (count.get(w) || 0) + 1);
+  const known = [...count.keys()], fixed = asked.map(w => {
+    if (known.some(k => k.includes(w))) return w;
+    if (w.length < 4) return null;
+    const near = known.filter(k => k.length > 3).map(k => [slips(w, k), k]).filter(([n]) => n <= (w.length < 8 ? 1 : 2));
+    return near.sort((a, b) => a[0] - b[0] || count.get(b[1]) - count.get(a[1]))[0]?.[1] ?? null;
+  });
+  return fixed.includes(null) || fixed.join(' ') === asked.join(' ') ? null : fixed.join(' ');
+}
+// The ingredient that made a recipe match, when its title, description and tags don't show why.
+export function usedIn(r, q) {
+  const seen = plain([r.title, r.description, ...r.tags].join(' ')), hidden = plain(q).split(/\s+/).filter(w => w && !seen.includes(w));
+  return [...new Set(hidden.map(w => (r.ingredients || []).find(i => plain(i).includes(w))).filter(Boolean))].join(' and ');
 }
 
 export function parseTagGroups(md) {

@@ -2,7 +2,7 @@
 title: Satay chicken skewers
 description: A satay marinaded chicken cooked in the air fryer. This is a great dish to serve with the peanut sauce.
 servings: 12 (skewers)
-tags: [sides, mains, chicken, chinese, air fryer, 5*]
+tags: [sides, mains, chicken, chinese, air fryer, favourites]
 related: [peanut-sauce]
 ---
 

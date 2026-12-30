@@ -2,7 +2,7 @@
 title: Teriyaki salmon and steamed veg
 description: An extremely quick meal using your microwave and air fryer. You will need to make the teriyaki sauce to complete this meal.
 servings: 3
-tags: [mains, salmon, quick, air fryer, 5*, japanese]
+tags: [mains, salmon, quick, air fryer, favourites, japanese]
 related: [teriyaki-sauce]
 ---
 

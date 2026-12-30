@@ -32,6 +32,10 @@ It appears on the site a minute or two later. If something in the file needs fix
 - `related` uses the other recipes' file names, without `.md`.
 - A `## Notes` section at the end is optional.
 
+### Servings
+
+`servings: 4` or `4-6` is a number of people. `12 (skewers)` shows as "Makes 12 skewers". Start with the number, so that people can change it and have the amounts follow. Amounts inside a step's text don't change, so keep them in the lists where you can.
+
 ### Amounts
 
 Write in metric, UK or US units: `200 g`, `1 lb 4 oz`, `1 1/2 cups`, `2-3`, `2 x 400 g tins`, `a pinch of`.
@@ -40,6 +44,10 @@ Write in metric, UK or US units: `200 g`, `1 lb 4 oz`, `1 1/2 cups`, `2-3`, `2 x
 - A plain `cup` is a US cup (236.6 ml). `metric cup` is 250 ml.
 - If the app doesn't know what something weighs, put it in brackets: `1 cup (150 g) cherry tomatoes`.
 - Oven temperatures and tin sizes in the instructions are converted too.
+
+## Shop for several recipes
+
+Choose **Add to shopping list** on each recipe, then **Shopping** at the top. The list is kept on that device; **Send the list** shares what is still to buy.
 
 ## Share or print a recipe
 

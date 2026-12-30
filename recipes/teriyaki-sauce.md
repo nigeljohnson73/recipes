@@ -2,7 +2,7 @@
 title: Teriyaki sauce and glaze
 description: This is quite a versatile sauce that will go with pretty much any protein you can think of.
 servings: 4
-tags: [sauces, 5*, japanese, quick]
+tags: [sauces, favourites, japanese, quick]
 related: [teriyaki-salmon]
 ---
 

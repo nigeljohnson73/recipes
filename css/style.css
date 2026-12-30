@@ -18,7 +18,7 @@
   }
 }
 * { box-sizing: border-box; }
-html { font-size: 112.5%; -webkit-text-size-adjust: 100%; scroll-padding-top: 8rem; }
+html { font-size: 112.5%; -webkit-text-size-adjust: 100%; scroll-padding-top: 3.1rem; }
 body { margin: 0; background: var(--enamel); color: var(--ink); font: 400 1rem/1.5 Cabin, "Gill Sans", "Gill Sans MT", Calibri, sans-serif; }
 h1, h2, h3, p, ul, ol { margin: 0; }
 ul { padding: 0; list-style: none; }
@@ -38,7 +38,9 @@ main { outline: none; }
 .units span { display: block; padding: .45rem .8rem; border-radius: 99px; font-weight: 600; font-size: .9rem; line-height: 1.3; }
 .units input:checked + span { background: var(--rim); color: var(--on-rim); }
 .units input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
-.theme { background: none; border: 0; padding: .5rem; min-width: 3.4rem; font-size: .9rem; font-weight: 600; color: var(--soft); }
+.theme { background: none; border: 0; padding: 0; color: var(--rim); text-decoration: underline; text-underline-offset: .18em; }
+.shop { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding-left: .3rem; font-size: .95rem; font-weight: 600; text-decoration: none; }
+.shop b { min-width: 1.5rem; padding: 0 .4rem; border-radius: 99px; background: var(--rim); color: var(--on-rim); text-align: center; font-size: .85rem; line-height: 1.5rem; }
 
 /* Front page */
 .filter summary { cursor: pointer; font-weight: 600; padding: .3rem 0; }
@@ -60,18 +62,32 @@ main { outline: none; }
 .list a:hover strong { color: var(--rim); }
 .list .time { font-weight: 600; text-align: right; padding-top: .25rem; }
 .list .what { color: var(--soft); max-width: 41ch; }
-.list .serves { color: var(--soft); text-align: right; }
+.list .what b { color: var(--ink); font-weight: 600; }
+.respelt { padding-top: .8rem; }
+.list .yield { color: var(--soft); text-align: right; }
 
 /* Recipe */
 .recipe { padding-bottom: 3rem; }
 .recipe h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; padding-top: 1rem; }
 .lead { font-size: 1.15rem; max-width: 41ch; margin-top: .7rem; color: var(--soft); }
-.facts { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: 1rem 0 1.1rem; }
-.facts dt { display: inline; color: var(--soft); } .facts dd { display: inline; margin: 0 0 0 .4rem; font-weight: 700; }
+.soft { color: var(--soft); }
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 2rem; margin-top: .9rem; }
+.serves { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.round { width: 44px; height: 44px; padding: 0; border: 2px solid var(--rim); border-radius: 50%; background: var(--plate); color: var(--rim); font-weight: 700; font-size: 1.3rem; line-height: 1; }
+.round:disabled { opacity: .4; cursor: default; }
+.scaled { max-width: 41ch; margin-top: .7rem; }
+.scaled .link { display: inline; padding: .7rem 0; }
+.ask { margin-top: 1.2rem; max-width: 30rem; }
+.ask p + p, .finished p, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.4rem; margin-top: .6rem; }
+.finished { margin-top: 1.4rem; max-width: 30rem; }
+[hidden].finished, [hidden].clear { display: none; }
+.loading { margin-top: 1.6rem; font-weight: 600; }
+.tolist { margin-top: .1rem; }
 a.chip { display: inline-block; color: var(--ink); text-decoration: none; }
 .jump { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 1.3rem; background: var(--enamel); border-bottom: 3px solid var(--rim); margin-top: 1.2rem; overflow-x: auto; }
 .jump button { background: none; border: 0; padding: .8rem 0; font-weight: 600; white-space: nowrap; }
 .jump button:hover { color: var(--rim); }
+.jump [aria-current] { color: var(--rim); box-shadow: inset 0 -.3rem var(--rim); }
 .jump .clear { margin-left: auto; color: var(--soft); font-weight: 400; }
 .part { padding-top: 2rem; }
 .part > header, .step > header { display: flex; align-items: center; gap: 1rem; }
@@ -103,6 +119,7 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 
 .step { padding: 1.4rem 0; border-bottom: 1px solid var(--line); }
 .step h3 { font-size: 1.35rem; line-height: 1.25; }
+.step > .finish { display: flex; width: fit-content; min-height: 44px; margin-top: .4rem; }
 .step .mins { font-weight: 600; color: var(--soft); white-space: nowrap; }
 .step .body { display: grid; gap: .8rem 2.5rem; margin-top: .7rem; }
 .uses { border-left: 4px solid var(--rim); padding-left: 1rem; align-self: start; align-content: start; row-gap: .5rem; line-height: 1.35; }
@@ -117,6 +134,7 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 
 /* Buttons */
 .actions { margin-top: 1.1rem; }
+.actions .action, .ask .action, .finished .action { min-height: 44px; }
 .actions .action { background: none; color: var(--rim); box-shadow: inset 0 0 0 2px var(--rim); }
 
 /* Room for messy fingers: nothing you tap is less than 44px tall */
@@ -146,14 +164,27 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 
 /* Finished: fades towards the background, so lighter in light and darker in dark */
 .items li:has(input:checked) .text { opacity: .4; text-decoration: line-through; }
-.folded > header > :not(.finish) { opacity: .4; }
-.folded.folded > :not(header) { display: none; }
+.folded > header > :not(.finish) { opacity: .7; }
+.folded.folded:not(.peeking) > :not(header, .finish) { display: none; }
+.step.folded:not(.peeking) { display: flex; align-items: center; gap: 1rem; padding-block: .7rem; }
+.step.folded:not(.peeking) > header { flex: 1; } .step.folded:not(.peeking) > .finish { margin-top: 0; }
+.peek { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; }
+.peek::before { content: ""; flex: none; border: .32em solid transparent; border-left: .45em solid; border-right: 0; }
+.peek[aria-expanded="true"]::before { transform: rotate(90deg); }
+
+/* Shopping list */
+.menu { margin-top: 1rem; border-top: 3px solid var(--rim); }
+.menu li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.menu li > a { font-size: 1.15rem; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.menu .serves { grid-row: 2; grid-column: 1 / -1; }
+.menu li > .link { grid-column: 2; }
 
 .related { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: .6rem; font-size: 1.15rem; }
 .message { padding: 3rem 0; max-width: 41ch; }
 .notice { border: 2px solid var(--yolk); border-radius: .8rem; padding: .8rem 1.1rem; font-size: .95rem; }
 .notice summary { cursor: pointer; font-weight: 600; } .notice li { margin-top: .5rem; }
-footer { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding-block: 1.2rem 2.5rem; color: var(--soft); font-size: .95rem; }
+#foot { display: contents; }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.6rem; padding-block: 1.2rem 2.5rem; color: var(--soft); font-size: .95rem; }
 
 @media (min-width: 54rem) {
   .front { grid-template-columns: 15rem 1fr; gap: 3.5rem; padding-top: 1.6rem; }
@@ -163,6 +194,8 @@ footer { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding-block: 1.2re
   .step .body.split { grid-template-columns: 20rem 1fr; }
   .totals { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; align-items: start; }
   .totals .items { display: grid; }
+  .menu li { grid-template-columns: 1fr auto auto; column-gap: 2rem; }
+  .menu .serves { grid-row: auto; grid-column: auto; } .menu li > .link { grid-column: 3; }
 }
 @media (max-width: 30rem) {
   .jump { gap: 1.1rem; }
@@ -174,8 +207,9 @@ footer { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding-block: 1.2re
 }
 @media (max-width: 22rem) {
   .top { gap: .2rem; }
-  .units span { padding-inline: .5rem; }
-  .theme { min-width: 0; padding-inline: .35rem; }
+  .units span { padding-inline: .4rem; }
+  .home { font-size: 1.15rem; }
+  .shop { font-size: .85rem; gap: .25rem; padding-left: 0; } .shop b { min-width: 1.2rem; padding: 0 .2rem; }
   .jump { gap: .8rem; }
 }
 @media print { .top, .jump, footer, .finish { display: none; } }

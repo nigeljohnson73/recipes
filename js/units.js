@@ -139,6 +139,12 @@ export function parseIngredient(line) {
   return out;
 }
 
+// The same ingredient for more or fewer people. Tins and packets keep their size; you need more or fewer of them.
+export function scale(i, by) {
+  if (by === 1 || i.qty === null) return i;
+  return { ...i, qty: i.qty * by, max: i.max * by, parts: i.parts.map(p => ({ ...p, qty: p.qty * by, max: p.max * by, scaled: true })) };
+}
+
 /* ---------- showing ---------- */
 
 const round = (n, step) => Math.round(n / step) * step;
@@ -147,6 +153,7 @@ export function fraction(n) {
   let whole = Math.floor(n + 1e-6), rest = n - whole, glyph = '';
   const [g, near] = [['', 0], ['¼', .25], ['⅓', 1 / 3], ['½', .5], ['⅔', 2 / 3], ['¾', .75], ['', 1]].reduce((a, b) => Math.abs(b[1] - rest) < Math.abs(a[1] - rest) ? b : a);
   if (near === 1) whole++; else glyph = g;
+  if (!whole && !glyph && n >= .09) return '⅛';
   return whole ? whole + glyph : glyph || decimal(n);
 }
 const many = (n, word) => (n > 1 ? plural(word) : word);
@@ -163,6 +170,8 @@ function spoons(ml) {
   const tsp = round(ml / 5, .5), tbsp = Math.floor(tsp / 3), left = tsp - tbsp * 3;
   return left ? `${tbsp} tbsp ${fraction(left)} tsp` : `${tbsp} tbsp`;
 }
+// An amount someone wrote is shown as it is. A scaled one is too, unless scaling made it awkward (468.75 g).
+const tidy = n => Math.abs(n - Math.round(n)) < 1e-6 && (n < 50 || Math.round(n) % 5 === 0);
 const looseSpoons = ml => (ml < 14 ? spoons(ml) : `${fraction(round(ml / 15, .5))} tbsp`);
 function ounces(g) {
   const oz = g / OZ;
@@ -196,7 +205,8 @@ const NATIVE = { metric: ['g', 'kg', 'mg', 'ml', 'cl', 'dl', 'l'], uk: ['oz', 'l
 // parts: [{unit, qty, max}] all weights and volumes of one ingredient.
 function measured(parts, perMl, sys) {
   const ids = new Set(parts.map(p => p.unit.id));
-  const native = [...ids].every(id => NATIVE[sys].includes(id));
+  const native = [...ids].every(id => NATIVE[sys].includes(id)), scaled = parts.some(p => p.scaled);
+  const exact = n => native && (!scaled || tidy(n));
   const onlySpoons = [...ids].every(id => SPOONS.has(id));
   const known = typeof perMl === 'number';
   const sum = (type, end) => parts.filter(p => p.unit.type === type).reduce((t, p) => t + p[end] * p.unit.size, 0);
@@ -218,8 +228,8 @@ function measured(parts, perMl, sys) {
       else { g += ml * perMl; ml = 0; }
     }
     const out = [];
-    if (g) out.push(sys === 'metric' ? metric(g, 'g', 'kg', native) : ounces(g));
-    if (ml) out.push(sys === 'metric' ? metric(ml, 'ml', 'l', native) : sys === 'uk' ? pints(ml) : cups(ml));
+    if (g) out.push(sys === 'metric' ? metric(g, 'g', 'kg', exact(g)) : ounces(g));
+    if (ml) out.push(sys === 'metric' ? metric(ml, 'ml', 'l', exact(ml)) : sys === 'uk' ? pints(ml) : cups(ml));
     return out.join(' + ');
   };
   return span(at('qty'), at('max'));
@@ -261,7 +271,7 @@ function singular(name) {
     .replace(/(ss|x|ch|sh)es$/, '$1').replace(/([^su])s$/, '$1');
 }
 
-export function addUp(items, sys) {
+export function addUp(items, sys, whole = false) {
   const groups = new Map();
   for (const i of items) {
     const key = singular(i.name);
@@ -279,6 +289,7 @@ export function addUp(items, sys) {
   }
   return [...groups.values()].map(g => {
     const bits = [];
+    if (whole) for (const t of [...g.packs.values(), ...g.counts.values()]) { t.lo = Math.ceil(t.lo - 1e-6); t.hi = Math.ceil(t.hi - 1e-6); }
     for (const p of g.packs.values()) bits.push(packed(p.pack, p.lo, p.hi, sys));
     if (g.parts.length) bits.push(measured(g.parts, g.perMl, sys));
     for (const c of g.counts.values()) bits.push(counted(c.lo, c.hi) + (c.label ? ' ' + many(c.hi, c.label) : ''));
@@ -289,6 +300,9 @@ export function addUp(items, sys) {
     return { key: g.key, amount, name, prep: g.optional ? 'optional' : amount && g.extra ? 'plus extra' : '' };
   });
 }
+
+// What to buy: nobody sells a quarter of a shallot, and water comes out of the tap.
+export const toBuy = (items, sys) => addUp(items.filter(i => !/^((ice|iced|cold|cool|warm|lukewarm|tepid|hot|boiling|boiled|tap|pasta|cooking) )*water$/i.test(i.name)), sys, true);
 
 /* ---------- amounts inside instructions ---------- */
 
