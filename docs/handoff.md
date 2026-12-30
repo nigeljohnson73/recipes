@@ -2,7 +2,7 @@
 
 Everything a new chat needs to carry on with this project. **Read this first, and update it in the same commit as any change that makes a line here untrue.**
 
-Last updated: 30 December 2026, at version 1.28.
+Last updated: 30 December 2026, at version 1.29.
 
 ## What it is
 

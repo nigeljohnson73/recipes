@@ -1,5 +1,7 @@
 # Nosh
 
+**Open the site: https://nigeljohnson73.github.io/recipes/**
+
 Recipes with shopping totals, a prep list, and steps you can tick off.
 
 ## Add a recipe
