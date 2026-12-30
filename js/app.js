@@ -17,7 +17,7 @@ let index, groups, open = null;   // open: the recipe on screen, { id, file, rec
 
 /* Front page */
 function front(chosen) {
-  open = null; document.title = 'Recipes';
+  open = null; document.title = 'Nosh';
   const all = index.recipes, has = (r, tags) => tags.every(t => r.tags.includes(t));
   const known = new Set(groups.flatMap(g => g.tags)), used = new Set(all.flatMap(r => r.tags));
   chosen = chosen.filter(t => used.has(t));
@@ -61,7 +61,7 @@ function show() {
   const totals = addUp(r.steps.flatMap(s => s.ingredients), units);
   const prep = r.steps.map((s, n) => [s, n]).filter(([s]) => s.ingredients.length);
   const related = r.related.map(x => index.recipes.find(y => y.id === x)).filter(Boolean);
-  document.title = `${r.title} – Recipes`;
+  document.title = `${r.title} – Nosh`;
   app.innerHTML = `<article class="recipe">
     <h1>${esc(r.title)}</h1>
     ${r.description ? `<p class="lead">${esc(r.description)}</p>` : ''}
@@ -87,10 +87,10 @@ function show() {
 /* About page */
 const siteUrl = () => new URL('.', location.href.split('#')[0]).href.replace(/\?.*$/, '');
 function about() {
-  open = null; document.title = 'About – Recipes';
+  open = null; document.title = 'About – Nosh';
   const b = index.build, when = new Date(b.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   app.innerHTML = `<article class="recipe about">
-    <h1>About</h1>
+    <h1>About Nosh</h1>
     <p class="lead">${plural(index.recipes.length, 'recipe')}, with shopping totals, a prep list and steps you can tick off as you cook.</p>
     <section class="part"><h2>Share it</h2>
       <div class="share"><img src="qr.svg" alt="QR code that opens this site" width="240" height="240">
@@ -108,7 +108,7 @@ function about() {
 }
 async function share(button) {
   const url = siteUrl();
-  if (navigator.share) { try { await navigator.share({ title: 'Recipes', url }); } catch { /* closed without sharing */ } return; }
+  if (navigator.share) { try { await navigator.share({ title: 'Nosh', url }); } catch { /* closed without sharing */ } return; }
   try { await navigator.clipboard.writeText(url); button.textContent = 'Link copied'; }
   catch { button.textContent = 'Couldn’t copy. Select the link instead'; }
   setTimeout(() => { button.textContent = 'Copy link'; }, 3000);

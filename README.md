@@ -1,4 +1,4 @@
-# Recipes
+# Nosh
 
 Recipes with shopping totals, a prep list, and steps you can tick off.
 

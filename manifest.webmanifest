@@ -1,6 +1,6 @@
 {
-  "name": "Recipes",
-  "short_name": "Recipes",
+  "name": "Nosh",
+  "short_name": "Nosh",
   "description": "Recipes with shopping totals, prep lists and steps you can tick off.",
   "lang": "en-GB",
   "start_url": "./",
@@ -9,8 +9,8 @@
   "background_color": "#f3f6fb",
   "theme_color": "#f3f6fb",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/nosh-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/nosh-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/nosh-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
