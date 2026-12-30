@@ -25,4 +25,6 @@
 - Ticks more than three hours old are questioned when a recipe is opened, so the next cook doesn't start with folded steps.
 - Search accepts small spelling slips, but only when the words as typed find nothing.
 
+- GitHub can serve an old copy of a file for ten minutes, so published pages ask for each file by version (`style.css?v=1.23`). About shows the version of the page itself, not of the recipe list.
+
 **Not included:** accounts, timers.

@@ -9,6 +9,9 @@ const store = {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const load = async path => { const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
+// The version of the page itself, filled in when it is published.
+const build = (() => { try { return JSON.parse(document.querySelector('meta[name="build"]').content); } catch { return null; } })();
+const v = build ? `?v=${build.version}` : '';
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 let units = ['metric', 'uk', 'us'].includes(store.get('units')) ? store.get('units') : 'metric';
@@ -43,7 +46,7 @@ const stepper = (r, title) => {
 const shopping = () => store.get('shopping', []).filter(id => index.recipes.some(r => r.id === id));
 const recipeText = new Map();     // recipe files already read, so changing a number doesn't fetch them again
 async function readRecipe(entry) {
-  const recipe = parseRecipe(await (await load(`recipes/${encodeURIComponent(entry.file)}`)).text());
+  const recipe = parseRecipe(await (await load(`recipes/${encodeURIComponent(entry.file)}?v=${entry.version}`)).text());
   recipeText.set(entry.id, recipe); return recipe;
 }
 function shoppingCount() {
@@ -250,7 +253,7 @@ async function send(button) {
 const siteUrl = () => new URL('.', location.href.split('#')[0]).href.replace(/\?.*$/, '');
 function about() {
   open = null; document.title = 'About – Nosh';
-  const b = index.build, when = new Date(b.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const b = build || index.build, when = new Date(b.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   app.innerHTML = `<article class="recipe about">
     <h1>About Nosh</h1>
     <p class="lead">${plural(index.recipes.length, 'recipe')}, with shopping totals, a prep list and steps you can tick off as you cook. Change how many people you’re feeding and the amounts follow. Add several recipes to the pantry list and it adds them together.</p>
@@ -436,6 +439,6 @@ themeButton.addEventListener('click', () => { const t = isDark() ? 'light' : 'da
 device.addEventListener('change', label); label();
 
 try {
-  const [i, tags, conversions] = await Promise.all([load('index.json').then(r => r.json()), load('tags.md').then(r => r.text()), load('conversions.md').then(r => r.text())]);
+  const [i, tags, conversions] = await Promise.all([load('index.json').then(r => r.json()), load(`tags.md${v}`).then(r => r.text()), load(`conversions.md${v}`).then(r => r.text())]);
   index = i; groups = parseTagGroups(tags); loadConversions(conversions); shoppingCount(); await route(); scrollTo(0, places[location.hash] || 0);
 } catch { app.innerHTML = '<div class="message"><p>The recipes couldn’t be loaded. Check your connection.</p><p><button class="action" type="button" onclick="location.reload()">Try again</button></p></div>'; }

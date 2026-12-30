@@ -10,6 +10,16 @@ export function buildInfo(env, now = new Date()) {
   return { version: env.GITHUB_RUN_NUMBER ? `1.${env.GITHUB_RUN_NUMBER}` : 'preview', date: now.toISOString(), commit: (env.GITHUB_SHA || '').slice(0, 7) };
 }
 
+// GitHub may go on handing out an old copy of a file for ten minutes, each file on its own clock. Asking for every file
+// by its version means a page gets all of one version or all of another, never a mixture.
+export function stamp(file, text, build) {
+  const v = `?v=${build.version}`;
+  if (file === 'index.html') return text.replace(/(href|src)="((?:css|js)\/[\w./-]+)"/g, `$1="$2${v}"`)
+    .replace('name="build" content=""', () => `name="build" content="${JSON.stringify(build).replace(/"/g, '&quot;')}"`);
+  if (file === 'sw.js') return text.replace("VERSION = ''", () => `VERSION = '${build.version}'`);
+  return text.replace(/from '(\.\/[\w-]+\.js)'/g, (_, f) => `from '${f}${v}'`);
+}
+
 export function indexRecipes(files, repo) {
   const recipes = [], problems = [], related = [];
   for (const file of Object.keys(files).sort()) {
@@ -39,6 +49,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   index.problems.unshift(...conversionProblems.map(p => ({ file: 'conversions.md', ...p })));
   rmSync('_site', { recursive: true, force: true }); mkdirSync('_site');
   for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'qr.svg', 'icons', 'conversions.md', 'tags.md', 'css', 'js', 'fonts', 'recipes']) cpSync(f, `_site/${f}`, { recursive: true });
+  for (const f of ['index.html', 'sw.js', ...readdirSync('js').filter(f => f.endsWith('.js')).map(f => `js/${f}`)]) writeFileSync(`_site/${f}`, stamp(f, readFileSync(f, 'utf8'), index.build));
   writeFileSync('_site/index.json', JSON.stringify(index, null, 1));
 
   const errors = index.problems.filter(p => p.level === 'error');
