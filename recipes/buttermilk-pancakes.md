@@ -1,6 +1,6 @@
 ---
 title: Buttermilk pancakes
-description: Thick American-style pancakes, written in cups to show the conversion.
+description: Thick American-style pancakes, written in American units, making America Grate again... but only if you use cheese.
 servings: 4
 tags: [breakfast, vegetarian, weekend, american, quick]
 ---
