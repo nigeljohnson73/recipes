@@ -108,6 +108,12 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 .prose h3 { font-size: 1.15rem; }
 .prose h3 + * { margin-top: .3rem; }
 
+/* About */
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2rem; margin-top: 1rem; }
+.share img { width: 15rem; height: 15rem; border: 4px solid var(--rim); border-radius: 1.6rem; background: #fff; }
+.about .part > .prose { margin-top: .6rem; }
+.action { background: var(--rim); color: var(--on-rim); border: 0; border-radius: 99px; padding: .6rem 1.3rem; font-weight: 600; }
+
 /* Finished: fades towards the background, so lighter in light and darker in dark */
 .items li:has(input:checked) .text { opacity: .4; text-decoration: line-through; }
 .folded > header > :not(.finish) { opacity: .4; }

@@ -84,14 +84,45 @@ function show() {
   footer(file);
 }
 
+/* About page */
+const siteUrl = () => new URL('.', location.href.split('#')[0]).href.replace(/\?.*$/, '');
+function about() {
+  open = null; document.title = 'About – Recipes';
+  const b = index.build, when = new Date(b.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  app.innerHTML = `<article class="recipe about">
+    <h1>About</h1>
+    <p class="lead">${plural(index.recipes.length, 'recipe')}, with shopping totals, a prep list and steps you can tick off as you cook.</p>
+    <section class="part"><h2>Share it</h2>
+      <div class="share"><img src="qr.svg" alt="QR code that opens this site" width="240" height="240">
+        <div class="prose"><p>Point a phone camera at the code to open the site, or send the link.</p>
+        <p><a href="${esc(siteUrl())}">${esc(siteUrl().replace(/^https?:\/\/|\/$/g, ''))}</a></p>
+        <p><button class="action" type="button" data-share>${navigator.share ? 'Share link' : 'Copy link'}</button></p></div></div></section>
+    <section class="part"><h2>Put it on your phone</h2>
+      <div class="prose"><p><strong>iPhone or iPad:</strong> open the site in Safari, tap Share, then Add to Home Screen.</p>
+      <p><strong>Android:</strong> open the site in Chrome, tap the ⋮ menu, then Add to Home screen or Install app.</p>
+      <p>It keeps a copy of every recipe, so it works without a signal.</p></div></section>
+    <section class="part"><h2>Version</h2>
+      <div class="prose"><p><strong>${esc(b.version)}</strong>, published ${when}${index.repo && b.commit ? ` (<a href="https://github.com/${esc(index.repo)}/commit/${esc(b.commit)}">see what changed</a>)` : ''}</p></div></section>
+  </article>`;
+  footer();
+}
+async function share(button) {
+  const url = siteUrl();
+  if (navigator.share) { try { await navigator.share({ title: 'Recipes', url }); } catch { /* closed without sharing */ } return; }
+  try { await navigator.clipboard.writeText(url); button.textContent = 'Link copied'; }
+  catch { button.textContent = 'Couldn’t copy. Select the link instead'; }
+  setTimeout(() => { button.textContent = 'Copy link'; }, 3000);
+}
+
 const problem = text => { open = null; app.innerHTML = `<div class="message"><p>${text}</p><p><a href="#/">See all recipes</a></p></div>`; };
 
 async function footer(file) {
   const base = index.repo && `https://github.com/${index.repo}`;
-  if (!base) { foot.innerHTML = ''; return; }
+  const info = '<a href="#/about">About</a>';
+  if (!base) { foot.innerHTML = info; return; }
   foot.innerHTML = file
-    ? `<a href="${esc(`${base}/edit/main/recipes/${encodeURIComponent(file)}`)}">Edit this recipe</a>`
-    : `<a href="${base}/new/main/recipes?filename=new-recipe.md" data-new>Add a recipe</a><a href="${base}/edit/main/conversions.md">Edit conversions</a><a href="${base}/edit/main/tags.md">Edit tag groups</a>`;
+    ? `<a href="${esc(`${base}/edit/main/recipes/${encodeURIComponent(file)}`)}">Edit this recipe</a>${info}`
+    : `<a href="${base}/new/main/recipes?filename=new-recipe.md" data-new>Add a recipe</a><a href="${base}/edit/main/conversions.md">Edit conversions</a><a href="${base}/edit/main/tags.md">Edit tag groups</a>${info}`;
   if (!file) try {
     const template = await (await load('recipes/_template.md')).text(), a = foot.querySelector('[data-new]');
     if (a) a.href += `&value=${encodeURIComponent(template)}`;
@@ -101,6 +132,7 @@ async function footer(file) {
 /* Moving around */
 async function route() {
   const hash = location.hash.slice(1) || '/', [path, query = ''] = hash.split('?');
+  if (path === '/about') return about();
   const m = path.match(/^\/recipe\/(.+)$/);
   if (!m) return front((new URLSearchParams(query).get('tags') || '').split(',').filter(Boolean));
   const entry = index.recipes.find(r => r.id === decodeURIComponent(m[1]));
@@ -126,6 +158,7 @@ app.addEventListener('click', e => {
     front(next); app.querySelector(`[data-tag="${CSS.escape(b.dataset.tag)}"]`)?.focus({ preventScroll: true });
   } else if ('clearTags' in b.dataset) { history.replaceState(null, '', '#/'); front([]); }
   else if (b.dataset.jump) document.getElementById(b.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  else if ('share' in b.dataset) share(b);
   else if ('clearTicks' in b.dataset) { store.set(`done:${open.id}`, []); show(); }
 });
 app.addEventListener('change', e => {

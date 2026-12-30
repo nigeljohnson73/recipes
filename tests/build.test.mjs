@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './setup.mjs';
-import { indexRecipes } from '../scripts/build.mjs';
+import { indexRecipes, buildInfo } from '../scripts/build.mjs';
 const md = (t, rel = '') => `---\ntitle: ${t}\nservings: 2\ntags: [soup]\nrelated: [${rel}]\n---\n## Cook (5 min)\n- 1 onion\n\nCook.\n`;
 test('lists good recipes and leaves out broken ones', () => {
   const x = indexRecipes({ 'Leek Soup.md': md('Leek'), 'bad.md': 'oops', '_template.md': 'ignored', 'x.txt': 'ignored' }, '');
@@ -21,4 +21,9 @@ test('says when something cannot be weighed', () => {
 test('a recipe gets a new version only when its text changes', () => {
   const v = text => indexRecipes({ 'a.md': text }, '').recipes[0].version;
   assert.ok(v(md('A'))); assert.equal(v(md('A')), v(md('A'))); assert.notEqual(v(md('A')), v(md('A').replace('Cook.', 'Fry.')));
+});
+test('each publish has its own version', () => {
+  const now = new Date('2026-12-30T18:00:00Z');
+  assert.deepEqual(buildInfo({ GITHUB_RUN_NUMBER: '14', GITHUB_SHA: 'abcdef1234567' }, now), { version: '1.14', date: '2026-12-30T18:00:00.000Z', commit: 'abcdef1' });
+  assert.equal(buildInfo({}, now).version, 'preview');
 });

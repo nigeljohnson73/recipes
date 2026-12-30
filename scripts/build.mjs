@@ -5,6 +5,11 @@ import { pathToFileURL } from 'node:url';
 import { parseRecipe, slug } from '../js/recipe.js';
 import { loadConversions } from '../js/units.js';
 
+// GitHub counts every publish, so the version goes up by itself.
+export function buildInfo(env, now = new Date()) {
+  return { version: env.GITHUB_RUN_NUMBER ? `1.${env.GITHUB_RUN_NUMBER}` : 'preview', date: now.toISOString(), commit: (env.GITHUB_SHA || '').slice(0, 7) };
+}
+
 export function indexRecipes(files, repo) {
   const recipes = [], problems = [], related = [];
   for (const file of Object.keys(files).sort()) {
@@ -30,13 +35,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const conversionProblems = loadConversions(readFileSync('conversions.md', 'utf8'));
   const files = Object.fromEntries(readdirSync('recipes').filter(f => /\.md$/i.test(f)).map(f => [f, readFileSync(`recipes/${f}`, 'utf8')]));
   const index = indexRecipes(files, process.env.GITHUB_REPOSITORY || '');
+  index.build = buildInfo(process.env);
   index.problems.unshift(...conversionProblems.map(p => ({ file: 'conversions.md', ...p })));
   rmSync('_site', { recursive: true, force: true }); mkdirSync('_site');
-  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'icons', 'conversions.md', 'tags.md', 'css', 'js', 'fonts', 'recipes']) cpSync(f, `_site/${f}`, { recursive: true });
+  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'qr.svg', 'icons', 'conversions.md', 'tags.md', 'css', 'js', 'fonts', 'recipes']) cpSync(f, `_site/${f}`, { recursive: true });
   writeFileSync('_site/index.json', JSON.stringify(index, null, 1));
 
   const errors = index.problems.filter(p => p.level === 'error');
-  const report = [`${index.recipes.length} recipes published.`, ...index.problems.map(p => `- ${p.level === 'error' ? 'Needs fixing' : 'Worth a look'}: ${p.file}: ${p.message}`)].join('\n');
+  const report = [`Version ${index.build.version}: ${index.recipes.length} recipes published.`, ...index.problems.map(p => `- ${p.level === 'error' ? 'Needs fixing' : 'Worth a look'}: ${p.file}: ${p.message}`)].join('\n');
   console.log(report);
   if (process.env.GITHUB_ACTIONS) for (const p of index.problems) console.log(`::${p.level} title=${p.file}::${p.message}`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n');
