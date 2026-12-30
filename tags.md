@@ -43,6 +43,7 @@ The front page shows tags in these groups. A tag that isn't listed here still wo
 ## Equipment
 - air fryer
 - instapot
+- sous vide
 
 ## Diet
 - vegetarian
