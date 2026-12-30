@@ -41,6 +41,10 @@ Write in metric, UK or US units: `200 g`, `1 lb 4 oz`, `1 1/2 cups`, `2-3`, `2 x
 - If the app doesn't know what something weighs, put it in brackets: `1 cup (150 g) cherry tomatoes`.
 - Oven temperatures and tin sizes in the instructions are converted too.
 
+## Share or print a recipe
+
+Choose **Share as PDF** (phones and tablets) or **Save as PDF** (computers) on the recipe's page. It uses whichever units are selected.
+
 ## Install it on a phone
 
 - **iPhone or iPad:** open the site in Safari, tap **Share**, then **Add to Home Screen**.

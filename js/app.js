@@ -1,5 +1,6 @@
-import { parseRecipe, parseTagGroups, formatMinutes } from './recipe.js';
+import { parseRecipe, parseTagGroups, formatMinutes, blocks } from './recipe.js';
 import { loadConversions, formatIngredient, addUp, convertText } from './units.js';
+import { prepare, makePdf } from './pdf.js';
 
 const app = document.getElementById('app'), foot = document.getElementById('foot');
 const store = {
@@ -44,16 +45,39 @@ function front(chosen) {
 const inline = s => esc(convertText(s, units))
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')
   .replace(/\[([^\]]+)\]\((https?:[^)\s]+|&#35;\/[^)\s]+|#\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
-const prose = text => text.split(/\n\s*\n/).filter(b => b.trim()).map(block => {
-  const lines = block.trim().split('\n');
-  if (/^\d+[.)]\s/.test(lines[0])) return `<ol>${block.trim().split(/\n(?=\d+[.)]\s)/).map(l => `<li>${inline(l.replace(/^\d+[.)]\s+/, '').replace(/\n\s*/g, ' '))}</li>`).join('')}</ol>`;
-  if (/^###\s/.test(lines[0])) return `<h3>${inline(lines[0].replace(/^#+\s*/, ''))}</h3>${lines.length > 1 ? prose(lines.slice(1).join('\n')) : ''}`;
-  if (/^[-*]\s/.test(lines[0])) return `<ul>${block.trim().split(/\n(?=[-*]\s)/).map(l => `<li>${inline(l.replace(/^[-*]\s+/, '').replace(/\n\s*/g, ' '))}</li>`).join('')}</ul>`;
-  return `<p>${inline(lines.join(' '))}</p>`;
+const prose = text => blocks(text).map(b => {
+  if (b.type === 'h3') return `<h3>${inline(b.text)}</h3>`;
+  if (b.type === 'p') return `<p>${inline(b.text)}</p>`;
+  return `<${b.type}>${b.items.map(i => `<li>${inline(i)}</li>`).join('')}</${b.type}>`;
 }).join('');
 const words = i => `<span class="text">${i.amount ? `<b>${esc(i.amount)}</b> ` : ''}${esc(i.name)}${i.prep ? `<i>, ${esc(convertText(i.prep, units))}</i>` : ''}</span>`;
 
+// Phones and tablets get the share menu; computers save the file.
+const canShareFiles = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File([''], 'a.pdf', { type: 'application/pdf' })] });
+const pdfLabel = () => (canShareFiles ? 'Share as PDF' : 'Save as PDF');
+let pdfWaiting = null;            // a PDF that was made, but the phone wants another tap before sharing it
+async function pdf(button) {
+  const say = (text, reset) => { button.textContent = text; if (reset) setTimeout(() => { button.textContent = pdfLabel(); }, 4000); };
+  button.disabled = true;
+  try {
+    let file = pdfWaiting; pdfWaiting = null;
+    if (!file) {
+      say('Making the PDF…');
+      file = await makePdf(open.recipe, { units, site: siteUrl(), link: `${siteUrl()}#/recipe/${open.id}` });
+    }
+    if (!canShareFiles) {
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      return say('PDF saved', true);
+    }
+    try { await navigator.share({ files: [file], title: open.recipe.title }); say(pdfLabel()); }
+    catch (e) { if (e.name === 'NotAllowedError') { pdfWaiting = file; say('PDF ready. Tap to share'); } else say(pdfLabel()); }
+  } catch { say('Couldn’t make the PDF. Try again', true); }
+  finally { button.disabled = false; }
+}
+
 function show() {
+  pdfWaiting = null;
   const { id, file, recipe: r } = open, done = new Set(store.get(`done:${id}`, []));
   const box = key => `<input type="checkbox" data-key="${esc(key)}"${done.has(key) ? ' checked' : ''}>`;
   const finish = (key, label, about) => `<label class="finish">${label}<span class="hidden"> with ${esc(about)}</span>${box(key)}</label>`;
@@ -67,6 +91,7 @@ function show() {
     ${r.description ? `<p class="lead">${esc(r.description)}</p>` : ''}
     <dl class="facts"><div><dt>Serves</dt><dd>${esc(r.servings)}</dd></div><div><dt>Total time</dt><dd>${r.timeIncomplete ? 'at least ' : ''}${formatMinutes(r.minutes)}</dd></div></dl>
     <ul class="chips" aria-label="Tags">${r.tags.map(t => `<li><a class="chip" href="#/?tags=${encodeURIComponent(t)}">${esc(t)}</a></li>`).join('')}</ul>
+    <p class="actions"><button class="action" type="button" data-pdf>${pdfLabel()}</button></p>
     <nav class="jump" aria-label="Parts of this recipe"><button type="button" data-jump="ingredients">Ingredients</button><button type="button" data-jump="prep">Prep</button><button type="button" data-jump="steps">Steps</button><button type="button" class="clear" data-clear-ticks>Clear ticks</button></nav>
 
     <section class="part${fold('all:ingredients')}" id="ingredients"><header><h2>Ingredients</h2>${finish('all:ingredients', 'Got it all', 'ingredients')}</header>
@@ -141,6 +166,7 @@ async function route() {
     const recipe = parseRecipe(await (await load(`recipes/${encodeURIComponent(entry.file)}`)).text());
     if (location.hash.slice(1) !== hash) return;     // moved on while it was loading
     open = { id: entry.id, file: entry.file, recipe }; show();
+    prepare().catch(() => { /* tried again when the button is tapped */ });
   } catch { problem('This recipe couldn’t be loaded. Check your connection and try again.'); }
 }
 addEventListener('hashchange', async e => {
@@ -159,6 +185,7 @@ app.addEventListener('click', e => {
   } else if ('clearTags' in b.dataset) { history.replaceState(null, '', '#/'); front([]); }
   else if (b.dataset.jump) document.getElementById(b.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   else if ('share' in b.dataset) share(b);
+  else if ('pdf' in b.dataset) pdf(b);
   else if ('clearTicks' in b.dataset) { store.set(`done:${open.id}`, []); show(); }
 });
 app.addEventListener('change', e => {

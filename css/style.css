@@ -108,6 +108,10 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 .prose h3 { font-size: 1.15rem; }
 .prose h3 + * { margin-top: .3rem; }
 
+/* Buttons */
+.actions { margin-top: 1.1rem; }
+.actions .action { background: none; color: var(--rim); box-shadow: inset 0 0 0 2px var(--rim); }
+
 /* About */
 .share { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2rem; margin-top: 1rem; }
 .share img { width: 15rem; height: 15rem; border: 4px solid var(--rim); border-radius: 1.6rem; background: #fff; }

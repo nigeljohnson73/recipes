@@ -61,6 +61,22 @@ export function parseRecipe(source) {
   return out;
 }
 
+// The text of a step or note, as headings, paragraphs and lists.
+export function blocks(text) {
+  const out = [];
+  for (const chunk of text.split(/\n\s*\n/)) {
+    let lines = chunk.trim().split('\n');
+    if (/^###\s/.test(lines[0])) { out.push({ type: 'h3', text: lines[0].replace(/^#+\s*/, '') }); lines = lines.slice(1); }
+    if (!lines.join('').trim()) continue;
+    const mark = /^\d+[.)]\s/.test(lines[0]) ? /^\d+[.)]\s+/ : /^[-*]\s/.test(lines[0]) ? /^[-*]\s+/ : null;
+    if (!mark) { out.push({ type: 'p', text: lines.map(l => l.trim()).join(' ') }); continue; }
+    const items = [];
+    for (const l of lines) if (mark.test(l) || !items.length) items.push(l.replace(mark, '')); else items[items.length - 1] += ' ' + l.trim();
+    out.push({ type: mark.source.startsWith('^\\d') ? 'ol' : 'ul', items });
+  }
+  return out;
+}
+
 export function parseTagGroups(md) {
   const groups = [];
   for (const line of md.replace(/\r/g, '').split('\n')) {

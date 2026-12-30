@@ -2,7 +2,7 @@
 // Always asks the network first, so a change on GitHub shows up the next time the app is opened online.
 const CACHE = 'recipes-v1';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'qr.svg', 'icons/nosh-192.png', 'css/style.css', 'fonts/cabin.woff2',
-  'js/app.js', 'js/recipe.js', 'js/units.js', 'tags.md', 'conversions.md', 'recipes/_template.md'];
+  'js/app.js', 'js/recipe.js', 'js/units.js', 'js/pdf.js', 'js/vendor/jspdf.umd.min.js', 'fonts/cabin-regular.ttf', 'fonts/cabin-bold.ttf', 'tags.md', 'conversions.md', 'recipes/_template.md'];
 const PATIENCE = 4000;            // ms to wait on a poor signal before using the saved copy
 
 const fresh = url => fetch(url, { cache: 'no-cache' });
