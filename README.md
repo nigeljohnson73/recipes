@@ -1,0 +1,57 @@
+# Recipes
+
+Recipes with shopping totals, a prep list, and steps you can tick off.
+
+## Add a recipe
+
+1. On the site's front page, choose **Add a recipe** at the bottom. (Or in this repository, open `recipes` and choose **Add file > Create new file**.)
+2. Name the file after the recipe, ending in `.md`, such as `leek-pie.md`.
+3. Fill in the template and choose **Commit changes**.
+
+It appears on the site a minute or two later. If something in the file needs fixing, the other recipes still publish, the front page says what to change, and GitHub emails you.
+
+## Writing a recipe
+
+    ---
+    title: Tomato soup
+    description: A quick weeknight soup.
+    servings: 4
+    tags: [soup, vegetarian, quick]
+    related: [garlic-bread]
+    ---
+
+    ## Soften the onions (10 min)
+    - 2 onions, finely chopped
+    - 30 g butter
+
+    Melt the butter and cook the onions gently.
+
+- Each step is a `##` heading with its time in brackets. The total time is the sum of these.
+- List what each step uses, one per line. Anything after the first comma is preparation.
+- Use the same name for the same ingredient, so that it adds up.
+- `related` uses the other recipes' file names, without `.md`.
+- A `## Notes` section at the end is optional.
+
+### Amounts
+
+Write in metric, UK or US units: `200 g`, `1 lb 4 oz`, `1 1/2 cups`, `2-3`, `2 x 400 g tins`, `a pinch of`.
+
+- A plain `pint` or `fl oz` is the UK size. Write `US pint` for the American one.
+- A plain `cup` is a US cup (236.6 ml). `metric cup` is 250 ml.
+- If the app doesn't know what something weighs, put it in brackets: `1 cup (150 g) cherry tomatoes`.
+- Oven temperatures and tin sizes in the instructions are converted too.
+
+## Change the conversions
+
+Edit `conversions.md` to add units, ingredient weights or counted words.
+
+## Change the tag groups
+
+Edit `tags.md`.
+
+## Run it on a computer
+
+    node scripts/build.mjs
+    npx serve _site
+
+`npm test` runs the checks.

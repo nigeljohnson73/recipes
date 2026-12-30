@@ -1,0 +1,42 @@
+name: Publish the site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      errors: ${{ steps.build.outputs.errors }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: build
+        name: List and check the recipes
+        run: node scripts/build.mjs
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+  # The good recipes are live by now. This fails if any need fixing, so GitHub emails you.
+  recipe-check:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Are there recipes to fix?
+        run: |
+          if [ "${{ needs.publish.outputs.errors }}" != "0" ]; then
+            echo "::error::Some files need fixing. See the summary of this run for what to change."
+            exit 1
+          fi

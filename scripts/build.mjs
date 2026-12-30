@@ -1,0 +1,43 @@
+// Lists the recipes, checks them and copies the site into _site/. Runs on GitHub after every change.
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, rmSync, appendFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { parseRecipe, slug } from '../js/recipe.js';
+import { loadConversions } from '../js/units.js';
+
+export function indexRecipes(files, repo) {
+  const recipes = [], problems = [], related = [];
+  for (const file of Object.keys(files).sort()) {
+    if (!/\.md$/i.test(file) || file.startsWith('_')) continue;
+    const r = parseRecipe(files[file]), id = slug(file);
+    const add = (level, message) => problems.push({ file, level, message });
+    for (const p of r.problems) add(p.level, p.message);
+    if (recipes.some(x => x.id === id)) { add('error', 'Another recipe file has almost the same name. Rename one of them.'); continue; }
+    if (r.problems.some(p => p.level === 'error')) continue;
+    for (const s of r.steps) for (const i of s.ingredients)
+      if (i.type === 'ml' && i.perMl === undefined && i.parts.some(p => p.unit.size > 100 && !['ml', 'l', 'cl', 'dl'].includes(p.unit.id)))
+        add('warning', `“${i.raw}” can't be shown in grams. Add “${i.name}” to conversions.md, under “Ingredient weights” or “Measured by volume”.`);
+    recipes.push({ id, file, title: r.title, description: r.description, servings: r.servings, tags: r.tags, minutes: r.minutes, timeIncomplete: r.timeIncomplete });
+    related.push([file, r.related]);
+  }
+  for (const [file, ids] of related) for (const id of ids)
+    if (!recipes.some(r => r.id === id)) problems.push({ file, level: 'warning', message: `The related recipe “${id}” was not found.` });
+  recipes.sort((a, b) => a.title.localeCompare(b.title));
+  return { repo, recipes, problems };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const conversionProblems = loadConversions(readFileSync('conversions.md', 'utf8'));
+  const files = Object.fromEntries(readdirSync('recipes').filter(f => /\.md$/i.test(f)).map(f => [f, readFileSync(`recipes/${f}`, 'utf8')]));
+  const index = indexRecipes(files, process.env.GITHUB_REPOSITORY || '');
+  index.problems.unshift(...conversionProblems.map(p => ({ file: 'conversions.md', ...p })));
+  rmSync('_site', { recursive: true, force: true }); mkdirSync('_site');
+  for (const f of ['index.html', 'icon.svg', 'conversions.md', 'tags.md', 'css', 'js', 'fonts', 'recipes']) cpSync(f, `_site/${f}`, { recursive: true });
+  writeFileSync('_site/index.json', JSON.stringify(index, null, 1));
+
+  const errors = index.problems.filter(p => p.level === 'error');
+  const report = [`${index.recipes.length} recipes published.`, ...index.problems.map(p => `- ${p.level === 'error' ? 'Needs fixing' : 'Worth a look'}: ${p.file}: ${p.message}`)].join('\n');
+  console.log(report);
+  if (process.env.GITHUB_ACTIONS) for (const p of index.problems) console.log(`::${p.level} title=${p.file}::${p.message}`);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n');
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `errors=${errors.length}\n`);
+}
