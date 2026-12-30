@@ -75,7 +75,7 @@ function show() {
       ${r.steps.map((s, n) => `<section class="step${fold('s:' + s.title)}"><header><h3>${n + 1}. ${esc(s.title)}</h3>${s.minutes === null ? '' : `<span class="mins">${formatMinutes(s.minutes)}</span>`}${finish('s:' + s.title, 'Done', s.title)}</header>
         <div class="body${s.ingredients.length ? ' split' : ''}">${s.ingredients.length ? `<ul class="uses items">${s.ingredients.map(i => `<li>${words(formatIngredient(i, units))}</li>`).join('')}</ul>` : ''}<div class="prose">${prose(s.text)}</div></div></section>`).join('')}</section>
     ${r.notes ? `<section class="part"><h2>Notes</h2><div class="prose">${prose(r.notes)}</div></section>` : ''}
-    ${related.length ? `<section class="part"><h2>Goes well with</h2><ul class="related">${related.map(x => `<li><a href="#/recipe/${x.id}">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
+    ${related.length ? `<section class="part"><h2>Related recipes</h2><ul class="related">${related.map(x => `<li><a href="#/recipe/${x.id}">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
   </article>`;
   footer(file);
 }

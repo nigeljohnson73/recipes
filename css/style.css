@@ -66,7 +66,7 @@ main { outline: none; }
 .lead { font-size: 1.15rem; max-width: 60ch; margin-top: .7rem; color: var(--soft); }
 .facts { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: 1rem 0 1.1rem; }
 .facts dt { display: inline; color: var(--soft); } .facts dd { display: inline; margin: 0 0 0 .4rem; font-weight: 700; }
-a.chip { color: var(--ink); text-decoration: none; }
+a.chip { display: inline-block; color: var(--ink); text-decoration: none; }
 .jump { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 1.3rem; background: var(--enamel); border-bottom: 3px solid var(--rim); margin-top: 1.2rem; overflow-x: auto; }
 .jump button { background: none; border: 0; padding: .8rem 0; font-weight: 600; white-space: nowrap; }
 .jump button:hover { color: var(--rim); }
@@ -106,7 +106,7 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 /* Finished: fades towards the background, so lighter in light and darker in dark */
 .items li:has(input:checked) .text { opacity: .4; text-decoration: line-through; }
 .folded > header > :not(.finish) { opacity: .4; }
-.folded > :not(header) { display: none; }
+.folded.folded > :not(header) { display: none; }
 
 .related { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: .6rem; font-size: 1.15rem; }
 .message { padding: 3rem 0; max-width: 55ch; }
@@ -125,5 +125,11 @@ footer { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding-block: 1.2re
   .part > header p { display: none; }
   .step > header { flex-wrap: wrap; column-gap: .8rem; row-gap: 0; }
   .step h3 { flex-basis: 100%; }
+}
+@media (max-width: 22rem) {
+  .top { gap: .2rem; }
+  .units span { padding-inline: .5rem; }
+  .theme { min-width: 0; padding-inline: .35rem; }
+  .jump { gap: .8rem; }
 }
 @media print { .top, .jump, footer, .finish { display: none; } }
