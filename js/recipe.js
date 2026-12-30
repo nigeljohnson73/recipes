@@ -77,6 +77,14 @@ export function blocks(text) {
   return out;
 }
 
+const plain = s => s.normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase();
+// Every word has to appear somewhere in the recipe's title, description, tags or ingredients.
+export function matches(r, { tags = [], q = '' }) {
+  if (!tags.every(t => r.tags.includes(t))) return false;
+  const text = plain([r.title, r.description, ...r.tags, ...(r.ingredients || [])].join(' '));
+  return plain(q).split(/\s+/).every(w => text.includes(w));
+}
+
 export function parseTagGroups(md) {
   const groups = [];
   for (const line of md.replace(/\r/g, '').split('\n')) {

@@ -19,4 +19,4 @@
 
 - Installs as an app on phones (`manifest.webmanifest`). `sw.js` keeps a copy for use without a signal, and always tries the network first.
 
-**Not included:** serving scaling, search, accounts, timers.
+**Not included:** serving scaling, accounts, timers.

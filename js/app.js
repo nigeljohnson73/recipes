@@ -1,4 +1,4 @@
-import { parseRecipe, parseTagGroups, formatMinutes, blocks } from './recipe.js';
+import { parseRecipe, parseTagGroups, formatMinutes, blocks, matches } from './recipe.js';
 import { loadConversions, formatIngredient, addUp, convertText } from './units.js';
 import { prepare, makePdf } from './pdf.js';
 
@@ -16,29 +16,62 @@ const wide = matchMedia('(min-width: 54rem)');
 let tagsOpen = false;             // phones: whether the tag list is unfolded
 let index, groups, open = null;   // open: the recipe on screen, { id, file, recipe }
 
+/* Things that sit outside the page: spoken updates, and a message with an action */
+const spoken = document.getElementById('spoken'), toast = document.getElementById('toast');
+let speakSoon, toastGone;
+const say = text => { clearTimeout(speakSoon); speakSoon = setTimeout(() => { spoken.textContent = text; }, 400); };
+function hideToast() { clearTimeout(toastGone); toast.hidden = true; toast.replaceChildren(); }
+function showToast(text, action, run) {
+  hideToast();
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: action });
+  b.addEventListener('click', () => { hideToast(); run(); });
+  toast.append(Object.assign(document.createElement('span'), { textContent: text }), b);
+  toast.hidden = false; toastGone = setTimeout(hideToast, 8000);
+}
+
 /* Front page */
-function front(chosen) {
+let find = { tags: [], q: '' };
+function front(tags, q) {
   open = null; document.title = 'Nosh';
-  const all = index.recipes, has = (r, tags) => tags.every(t => r.tags.includes(t));
+  const used = new Set(index.recipes.flatMap(r => r.tags)), errors = index.problems.filter(p => p.level === 'error');
+  find = { tags: tags.filter(t => used.has(t)), q };
+  app.innerHTML = `<div class="front">
+    ${errors.length ? `<details class="notice"><summary>${plural(errors.length, 'thing')} to fix in the recipe files</summary><ul>${errors.map(p => `<li><b>${esc(p.file)}</b><br>${esc(p.message)}</li>`).join('')}</ul></details>` : ''}
+    <div class="find">
+      <label class="hidden" for="search">Search recipes and ingredients</label>
+      <input id="search" type="search" placeholder="Search recipes" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
+      <details class="filter"${wide.matches || tagsOpen ? ' open' : ''}><summary></summary><nav class="tags" aria-label="Filter by tag"></nav>
+        <p class="done"><button class="action" type="button" data-show-results></button></p></details>
+    </div>
+    <section class="results"></section></div>`;
+  results(); footer();
+}
+// Everything that depends on the search and the chosen tags. The search box itself is left alone, so typing isn't interrupted.
+function results() {
+  const { tags: chosen, q } = find, all = index.recipes, shown = all.filter(r => matches(r, find));
   const known = new Set(groups.flatMap(g => g.tags)), used = new Set(all.flatMap(r => r.tags));
-  chosen = chosen.filter(t => used.has(t));
-  const shown = all.filter(r => has(r, chosen));
   const other = [...used].filter(t => !known.has(t)).sort();
   const sections = [...groups, { name: 'Other', tags: other }].map(g => ({ ...g, tags: g.tags.filter(t => used.has(t)) })).filter(g => g.tags.length);
   const chip = t => {
-    const on = chosen.includes(t), n = all.filter(r => has(r, [...chosen, t])).length;
-    return `<li><button class="chip" type="button" data-tag="${esc(t)}" aria-pressed="${on}"${!on && !n ? ' disabled' : ''}>${esc(t)}</button></li>`;
+    const on = chosen.includes(t), any = all.some(r => matches(r, { q, tags: [...chosen, t] }));
+    return `<li><button class="chip" type="button" data-tag="${esc(t)}" aria-pressed="${on}"${!on && !any ? ' disabled' : ''}>${esc(t)}</button></li>`;
   };
-  const errors = index.problems.filter(p => p.level === 'error');
-  app.innerHTML = `<div class="front">
-    ${errors.length ? `<details class="notice"><summary>${plural(errors.length, 'thing')} to fix in the recipe files</summary><ul>${errors.map(p => `<li><b>${esc(p.file)}</b><br>${esc(p.message)}</li>`).join('')}</ul></details>` : ''}
-    <details class="filter"${wide.matches || tagsOpen ? ' open' : ''}><summary>Filter by tag${chosen.length ? ` (${chosen.length} chosen)` : ''}</summary><nav class="tags" aria-label="Filter by tag">${sections.map(g => `<section><h2>${esc(g.name)}</h2><ul class="chips">${g.tags.map(chip).join('')}</ul></section>`).join('')}</nav></details>
-    <section>
-      <div class="found"><h1 aria-live="polite">${chosen.length ? `${plural(shown.length, 'recipe')} tagged ${esc(chosen.join(' and '))}` : 'All recipes'}</h1>${chosen.length ? '<button class="link" type="button" data-clear-tags>Clear tags</button>' : ''}</div>
-      <ul class="list">${shown.map(r => `<li><a href="#/recipe/${r.id}"><strong>${esc(r.title)}</strong><span class="time">${formatMinutes(r.minutes)}${r.timeIncomplete ? '+' : ''}</span><span class="what">${esc(r.description)}</span><span class="serves">Serves ${esc(r.servings.replace(/\s*\(.*\)$/, ''))}</span></a></li>`).join('')}</ul>
-      ${all.length ? '' : '<p class="message">There are no recipes yet. Add one to the recipes folder and it will appear here.</p>'}
-    </section></div>`;
-  footer();
+  const about = [q.trim() && `matching “${q.trim()}”`, chosen.length && `tagged ${chosen.join(' and ')}`].filter(Boolean).join(', ');
+  const title = about ? `${plural(shown.length, 'recipe')} ${about}` : 'All recipes';
+  app.querySelector('.filter summary').textContent = `Filter by tag${chosen.length ? ` (${chosen.length} chosen)` : ''}`;
+  app.querySelector('.tags').innerHTML = sections.map(g => `<section><h2>${esc(g.name)}</h2><ul class="chips">${g.tags.map(chip).join('')}</ul></section>`).join('');
+  app.querySelector('[data-show-results]').textContent = shown.length ? `Show ${plural(shown.length, 'recipe')}` : 'No recipes match';
+  app.querySelector('.results').innerHTML = `
+    <div class="found"><h1 tabindex="-1">${esc(title)}</h1>${about ? '<button class="link" type="button" data-clear>Clear</button>' : ''}</div>
+    <ul class="list">${shown.map(r => `<li><a href="#/recipe/${r.id}"><strong>${esc(r.title)}</strong><span class="time">${formatMinutes(r.minutes)}${r.timeIncomplete ? '+' : ''}</span><span class="what">${esc(r.description)}</span><span class="serves">Serves ${esc(r.servings.replace(/\s*\(.*\)$/, ''))}</span></a></li>`).join('')}</ul>
+    ${all.length ? shown.length ? '' : '<p class="message">Nothing matches. Try fewer words, or clear the search and tags.</p>' : '<p class="message">There are no recipes yet. Add one to the recipes folder and it will appear here.</p>'}`;
+  return title;
+}
+function refind(change) {
+  find = { ...find, ...change };
+  const p = [find.tags.length && `tags=${find.tags.map(encodeURIComponent).join(',')}`, find.q.trim() && `q=${encodeURIComponent(find.q.trim())}`].filter(Boolean).join('&');
+  history.replaceState(null, '', p ? `#/?${p}` : '#/'); shownHash = location.hash;
+  say(results());
 }
 
 /* Recipe page */
@@ -92,7 +125,7 @@ function show() {
     <dl class="facts"><div><dt>Serves</dt><dd>${esc(r.servings)}</dd></div><div><dt>Total time</dt><dd>${r.timeIncomplete ? 'at least ' : ''}${formatMinutes(r.minutes)}</dd></div></dl>
     <ul class="chips" aria-label="Tags">${r.tags.map(t => `<li><a class="chip" href="#/?tags=${encodeURIComponent(t)}">${esc(t)}</a></li>`).join('')}</ul>
     <p class="actions"><button class="action" type="button" data-pdf>${pdfLabel()}</button></p>
-    <nav class="jump" aria-label="Parts of this recipe"><button type="button" data-jump="ingredients">Ingredients</button><button type="button" data-jump="prep">Prep</button><button type="button" data-jump="steps">Steps</button><button type="button" class="clear" data-clear-ticks>Clear ticks</button></nav>
+    <nav class="jump" aria-label="Parts of this recipe"><button type="button" data-jump="ingredients">Ingredients</button><button type="button" data-jump="prep">Mise en place</button><button type="button" data-jump="steps">Steps</button><button type="button" class="clear" data-clear-ticks aria-label="Clear ticks">Clear<span class="long"> ticks</span></button></nav>
 
     <section class="part${fold('all:ingredients')}" id="ingredients"><header><h2>Ingredients</h2>${finish('all:ingredients', 'Got it all', 'ingredients')}</header>
       <div class="totals">${[totals.slice(0, half), totals.slice(half)].map(list => `<ul class="items">${list.map(i => `<li><label>${box('i:' + i.key)}${words(i)}</label></li>`).join('')}</ul>`).join('')}</div></section>
@@ -155,11 +188,14 @@ async function footer(file) {
 }
 
 /* Moving around */
-async function route() {
+let shownHash = null;             // the page on screen, as opposed to one still loading
+async function route() { await go(); shownHash = location.hash; stayAwake(); }
+async function go() {
   const hash = location.hash.slice(1) || '/', [path, query = ''] = hash.split('?');
   if (path === '/about') return about();
   const m = path.match(/^\/recipe\/(.+)$/);
-  if (!m) return front((new URLSearchParams(query).get('tags') || '').split(',').filter(Boolean));
+  const params = new URLSearchParams(query);
+  if (!m) return front((params.get('tags') || '').split(',').filter(Boolean), params.get('q') || '');
   const entry = index.recipes.find(r => r.id === decodeURIComponent(m[1]));
   if (!entry) return problem('That recipe isn’t here. It may have been renamed or removed.');
   try {
@@ -169,24 +205,53 @@ async function route() {
     prepare().catch(() => { /* tried again when the button is tapped */ });
   } catch { problem('This recipe couldn’t be loaded. Check your connection and try again.'); }
 }
-addEventListener('hashchange', async e => {
-  const page = u => u.split('#')[1]?.split('?')[0] || '/';
+// Remembers how far down each page was, so that Back (or a reload) returns to the same place. Following a link starts at the top.
+const places = (() => { try { return JSON.parse(sessionStorage.getItem('places')) || {}; } catch { return {}; } })();
+history.scrollRestoration = 'manual';
+let followed = false;
+addEventListener('scroll', () => { if (shownHash === location.hash) places[shownHash] = Math.round(scrollY); }, { passive: true });
+addEventListener('pagehide', () => { try { sessionStorage.setItem('places', JSON.stringify(places)); } catch { /* not saved */ } });
+addEventListener('click', e => {
+  const a = e.target.closest?.('a[href^="#"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (a.hash === location.hash) scrollTo(0, 0); else followed = true;      // already there: just go back to the top
+}, true);
+addEventListener('hashchange', async () => {
+  const link = followed; followed = false; hideToast();
   await route();
-  if (page(e.oldURL) !== page(e.newURL)) { scrollTo(0, 0); app.focus({ preventScroll: true }); }
+  if (link) { scrollTo(0, 0); app.focus({ preventScroll: true }); } else scrollTo(0, places[location.hash] || 0);
 });
+app.addEventListener('input', e => { if (e.target.id === 'search') refind({ q: e.target.value }); });
+app.addEventListener('keydown', e => { if (e.target.id === 'search' && e.key === 'Enter') e.target.blur(); });
+
+/* Keeps the screen on while a recipe is open */
+let awake = null;
+async function stayAwake() {
+  if (!open) { awake?.release().catch(() => {}); awake = null; return; }
+  if (document.visibilityState !== 'visible' || (awake && !awake.released)) return;
+  try { awake = await navigator.wakeLock?.request('screen') ?? null; if (!open) stayAwake(); } catch { /* not allowed, for example on low battery */ }
+}
+document.addEventListener('visibilitychange', stayAwake);
 
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tag) {
-    const now = [...app.querySelectorAll('.chip[aria-pressed="true"]')].map(x => x.dataset.tag);
-    const next = now.includes(b.dataset.tag) ? now.filter(t => t !== b.dataset.tag) : [...now, b.dataset.tag];
-    history.replaceState(null, '', next.length ? `#/?tags=${next.map(encodeURIComponent).join(',')}` : '#/');
-    front(next); app.querySelector(`[data-tag="${CSS.escape(b.dataset.tag)}"]`)?.focus({ preventScroll: true });
-  } else if ('clearTags' in b.dataset) { history.replaceState(null, '', '#/'); front([]); }
+    const t = b.dataset.tag;
+    refind({ tags: find.tags.includes(t) ? find.tags.filter(x => x !== t) : [...find.tags, t] });
+    app.querySelector(`[data-tag="${CSS.escape(t)}"]`)?.focus({ preventScroll: true });
+  } else if ('clear' in b.dataset) {
+    app.querySelector('#search').value = ''; refind({ tags: [], q: '' }); app.querySelector('.found h1').focus({ preventScroll: true });
+  } else if ('showResults' in b.dataset) {
+    tagsOpen = false; app.querySelector('.filter').open = false; scrollTo(0, 0); app.querySelector('.found h1').focus({ preventScroll: true });
+  }
   else if (b.dataset.jump) document.getElementById(b.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   else if ('share' in b.dataset) share(b);
   else if ('pdf' in b.dataset) pdf(b);
-  else if ('clearTicks' in b.dataset) { store.set(`done:${open.id}`, []); show(); }
+  else if ('clearTicks' in b.dataset) {
+    const key = `done:${open.id}`, before = store.get(key, []);
+    if (!before.length) return;
+    store.set(key, []); show(); app.querySelector('.clear').focus({ preventScroll: true });
+    showToast('Ticks cleared', 'Undo', () => { store.set(key, [...new Set([...before, ...store.get(key, [])])]); if (open) show(); });
+  }
 });
 app.addEventListener('change', e => {
   const key = e.target.dataset.key; if (!key || !open) return;
@@ -211,11 +276,11 @@ const themeButton = document.querySelector('.theme'), device = matchMedia('(pref
 const isDark = () => (document.documentElement.dataset.theme || (device.matches ? 'dark' : 'light')) === 'dark';
 const label = () => {
   document.querySelector('meta[name="theme-color"]').content = isDark() ? '#121a2e' : '#f3f6fb';
-  themeButton.textContent = isDark() ? 'Light' : 'Dark'; themeButton.setAttribute('aria-label', `Use the ${isDark() ? 'light' : 'dark'} theme`); };
+  themeButton.textContent = isDark() ? 'Go light' : 'Go dark'; themeButton.title = `Use the ${isDark() ? 'light' : 'dark'} theme`; };
 themeButton.addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t); } catch { /* not saved */ } label(); });
 device.addEventListener('change', label); label();
 
 try {
   const [i, tags, conversions] = await Promise.all([load('index.json').then(r => r.json()), load('tags.md').then(r => r.text()), load('conversions.md').then(r => r.text())]);
-  index = i; groups = parseTagGroups(tags); loadConversions(conversions); await route();
+  index = i; groups = parseTagGroups(tags); loadConversions(conversions); await route(); scrollTo(0, places[location.hash] || 0);
 } catch { app.innerHTML = '<p class="message">The recipes couldn’t be loaded. Check your connection and refresh the page.</p>'; }

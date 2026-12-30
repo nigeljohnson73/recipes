@@ -22,7 +22,7 @@ export function indexRecipes(files, repo) {
     for (const s of r.steps) for (const i of s.ingredients)
       if (i.type === 'ml' && i.perMl === undefined && i.parts.some(p => p.unit.size > 100 && !['ml', 'l', 'cl', 'dl'].includes(p.unit.id)))
         add('warning', `“${i.raw}” can't be shown in grams. Add “${i.name}” to conversions.md, under “Ingredient weights” or “Measured by volume”.`);
-    recipes.push({ id, file, title: r.title, description: r.description, servings: r.servings, tags: r.tags, minutes: r.minutes, timeIncomplete: r.timeIncomplete, version: createHash('sha256').update(files[file]).digest('hex').slice(0, 10) });
+    recipes.push({ id, file, title: r.title, description: r.description, servings: r.servings, tags: r.tags, minutes: r.minutes, timeIncomplete: r.timeIncomplete, ingredients: [...new Set(r.steps.flatMap(s => s.ingredients.map(i => i.name.toLowerCase())))], version: createHash('sha256').update(files[file]).digest('hex').slice(0, 10) });
     related.push([file, r.related]);
   }
   for (const [file, ids] of related) for (const id of ids)
