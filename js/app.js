@@ -139,6 +139,9 @@ app.addEventListener('change', e => {
 app.addEventListener('toggle', e => { if (e.target.matches('.filter') && !wide.matches) tagsOpen = e.target.open; }, true);
 wide.addEventListener('change', () => { const f = app.querySelector('.filter'); if (f) f.open = wide.matches || tagsOpen; });
 
+/* Installed app: keep a copy on the device for when there is no signal */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* works online without it */ });
+
 /* Settings */
 for (const input of document.querySelectorAll('[name="units"]')) {
   input.checked = input.value === units;
@@ -146,7 +149,9 @@ for (const input of document.querySelectorAll('[name="units"]')) {
 }
 const themeButton = document.querySelector('.theme'), device = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => (document.documentElement.dataset.theme || (device.matches ? 'dark' : 'light')) === 'dark';
-const label = () => { themeButton.textContent = isDark() ? 'Light' : 'Dark'; themeButton.setAttribute('aria-label', `Use the ${isDark() ? 'light' : 'dark'} theme`); };
+const label = () => {
+  document.querySelector('meta[name="theme-color"]').content = isDark() ? '#121a2e' : '#f3f6fb';
+  themeButton.textContent = isDark() ? 'Light' : 'Dark'; themeButton.setAttribute('aria-label', `Use the ${isDark() ? 'light' : 'dark'} theme`); };
 themeButton.addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t); } catch { /* not saved */ } label(); });
 device.addEventListener('change', label); label();
 

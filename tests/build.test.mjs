@@ -18,3 +18,7 @@ test('two files with the same address', () => {
 test('says when something cannot be weighed', () => {
   const x = indexRecipes({ 'a.md': md('A').replace('1 onion', '1 cup cherry tomatoes') }, ''); assert.match(x.problems[0].message, /cherry tomatoes.*grams/);
 });
+test('a recipe gets a new version only when its text changes', () => {
+  const v = text => indexRecipes({ 'a.md': text }, '').recipes[0].version;
+  assert.ok(v(md('A'))); assert.equal(v(md('A')), v(md('A'))); assert.notEqual(v(md('A')), v(md('A').replace('Cook.', 'Fry.')));
+});

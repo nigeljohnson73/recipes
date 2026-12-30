@@ -41,6 +41,13 @@ Write in metric, UK or US units: `200 g`, `1 lb 4 oz`, `1 1/2 cups`, `2-3`, `2 x
 - If the app doesn't know what something weighs, put it in brackets: `1 cup (150 g) cherry tomatoes`.
 - Oven temperatures and tin sizes in the instructions are converted too.
 
+## Install it on a phone
+
+- **iPhone or iPad:** open the site in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android:** open the site in Chrome, tap the **⋮** menu, then **Add to Home screen** or **Install app**.
+
+After the first visit it also works without a signal. Changes appear the next time it is opened online.
+
 ## Change the conversions
 
 Edit `conversions.md` to add units, ingredient weights or counted words. If the app mistakes one ingredient for another, such as rice flour for rice, add its full name there too.

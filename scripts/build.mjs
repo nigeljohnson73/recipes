@@ -1,5 +1,6 @@
 // Lists the recipes, checks them and copies the site into _site/. Runs on GitHub after every change.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, rmSync, appendFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { parseRecipe, slug } from '../js/recipe.js';
 import { loadConversions } from '../js/units.js';
@@ -16,7 +17,7 @@ export function indexRecipes(files, repo) {
     for (const s of r.steps) for (const i of s.ingredients)
       if (i.type === 'ml' && i.perMl === undefined && i.parts.some(p => p.unit.size > 100 && !['ml', 'l', 'cl', 'dl'].includes(p.unit.id)))
         add('warning', `“${i.raw}” can't be shown in grams. Add “${i.name}” to conversions.md, under “Ingredient weights” or “Measured by volume”.`);
-    recipes.push({ id, file, title: r.title, description: r.description, servings: r.servings, tags: r.tags, minutes: r.minutes, timeIncomplete: r.timeIncomplete });
+    recipes.push({ id, file, title: r.title, description: r.description, servings: r.servings, tags: r.tags, minutes: r.minutes, timeIncomplete: r.timeIncomplete, version: createHash('sha256').update(files[file]).digest('hex').slice(0, 10) });
     related.push([file, r.related]);
   }
   for (const [file, ids] of related) for (const id of ids)
@@ -31,7 +32,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const index = indexRecipes(files, process.env.GITHUB_REPOSITORY || '');
   index.problems.unshift(...conversionProblems.map(p => ({ file: 'conversions.md', ...p })));
   rmSync('_site', { recursive: true, force: true }); mkdirSync('_site');
-  for (const f of ['index.html', 'icon.svg', 'conversions.md', 'tags.md', 'css', 'js', 'fonts', 'recipes']) cpSync(f, `_site/${f}`, { recursive: true });
+  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'icons', 'conversions.md', 'tags.md', 'css', 'js', 'fonts', 'recipes']) cpSync(f, `_site/${f}`, { recursive: true });
   writeFileSync('_site/index.json', JSON.stringify(index, null, 1));
 
   const errors = index.problems.filter(p => p.level === 'error');

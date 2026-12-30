@@ -17,4 +17,6 @@
 - Tags are grouped by `tags.md`; unlisted tags appear under Other.
 - A broken recipe never blocks the others. It is left out, reported on the front page, and fails a separate check so GitHub emails the owner.
 
-**Not included:** serving scaling, search, accounts, offline use, timers.
+- Installs as an app on phones (`manifest.webmanifest`). `sw.js` keeps a copy for use without a signal, and always tries the network first.
+
+**Not included:** serving scaling, search, accounts, timers.
