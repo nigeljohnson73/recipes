@@ -59,13 +59,13 @@ main { outline: none; }
 .list strong { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.01em; }
 .list a:hover strong { color: var(--rim); }
 .list .time { font-weight: 600; text-align: right; padding-top: .25rem; }
-.list .what { color: var(--soft); max-width: 60ch; }
+.list .what { color: var(--soft); max-width: 41ch; }
 .list .serves { color: var(--soft); text-align: right; }
 
 /* Recipe */
 .recipe { padding-bottom: 3rem; }
 .recipe h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; padding-top: 1rem; }
-.lead { font-size: 1.15rem; max-width: 60ch; margin-top: .7rem; color: var(--soft); }
+.lead { font-size: 1.15rem; max-width: 41ch; margin-top: .7rem; color: var(--soft); }
 .facts { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: 1rem 0 1.1rem; }
 .facts dt { display: inline; color: var(--soft); } .facts dd { display: inline; margin: 0 0 0 .4rem; font-weight: 700; }
 a.chip { display: inline-block; color: var(--ink); text-decoration: none; }
@@ -107,7 +107,8 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 .step .body { display: grid; gap: .8rem 2.5rem; margin-top: .7rem; }
 .uses { border-left: 4px solid var(--rim); padding-left: 1rem; align-self: start; align-content: start; row-gap: .5rem; line-height: 1.35; }
 .uses.items { grid-template-columns: fit-content(11rem) 1fr; }
-.prose { max-width: 62ch; font-size: 1.1rem; line-height: 1.55; }
+.prose, .lead, .what { text-wrap: pretty; }
+.prose { max-width: 41ch; font-size: 1.1rem; line-height: 1.55; }
 .prose > * + * { margin-top: .8rem; }
 .prose ol, .prose ul { padding-left: 1.4rem; }
 .prose ul { list-style: disc; }
@@ -149,7 +150,7 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 .folded.folded > :not(header) { display: none; }
 
 .related { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: .6rem; font-size: 1.15rem; }
-.message { padding: 3rem 0; max-width: 55ch; }
+.message { padding: 3rem 0; max-width: 41ch; }
 .notice { border: 2px solid var(--yolk); border-radius: .8rem; padding: .8rem 1.1rem; font-size: .95rem; }
 .notice summary { cursor: pointer; font-weight: 600; } .notice li { margin-top: .5rem; }
 footer { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding-block: 1.2rem 2.5rem; color: var(--soft); font-size: .95rem; }
