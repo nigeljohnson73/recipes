@@ -263,9 +263,10 @@ export function addUp(items, sys) {
   const groups = new Map();
   for (const i of items) {
     const key = singular(i.name);
-    if (!groups.has(key)) groups.set(key, { key, names: [], parts: [], counts: new Map(), packs: new Map(), extra: false, perMl: undefined });
+    if (!groups.has(key)) groups.set(key, { key, names: [], parts: [], counts: new Map(), packs: new Map(), extra: false, optional: true, perMl: undefined });
     const g = groups.get(key);
     g.names.push(i.name);
+    if (!/\boptional\b/i.test(i.prep)) g.optional = false;
     if (g.perMl === undefined || g.perMl === null) g.perMl = i.perMl ?? g.perMl;
     const tally = (map, id, extra) => { const t = map.get(id) || { lo: 0, hi: 0, ...extra }; t.lo += i.qty; t.hi += i.max; map.set(id, t); };
     if (i.qty === null) g.extra = true;
@@ -284,7 +285,7 @@ export function addUp(items, sys) {
     const loose = g.counts.get('');
     let name = g.names[0];
     if (loose && loose.hi > 1) name = g.names.find(n => n.toLowerCase() !== g.key) || plural(name);
-    return { key: g.key, amount, name };
+    return { key: g.key, amount, name, prep: g.optional ? 'optional' : '' };
   });
 }
 

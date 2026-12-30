@@ -70,3 +70,8 @@ test('fridge temperatures convert', () => assert.equal(t('Chilled to 4 °C, not 
 test('small weights keep their differences in ounces', () => {
   assert.equal(t('Medium is 53-63 g and large is 63-73 g.', 'uk'), 'Medium is 1¾–2¼ oz and large is 2¼–2½ oz.');
 });
+test('the totals say when something is optional, unless another step needs it', () => {
+  const notes = lines => addUp(lines.map(p), 'metric').map(r => r.prep);
+  assert.deepEqual(notes(['60 g gouda cheese, finely grated, optional', '65 g butter, cubed']), ['optional', '']);
+  assert.deepEqual(notes(['1 tbsp butter, optional', '20 g butter']), ['']);
+});

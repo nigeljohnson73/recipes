@@ -23,8 +23,8 @@ In a small saucepan over a medium heat, add a small amount of cooking oil and ad
 Mix all the ingredients and add to the pot. Heat until well combined.
 
 ## Thicken into a glaze, optional (2 min)
-- 1 tbsp cornstarch, only for the glaze
-- 2 tbsp cold water, only for the glaze
+- 1 tbsp cornstarch, optional, only for the glaze
+- 2 tbsp cold water, optional, only for the glaze
 
 Skip this step if you're making the sauce. For the glaze, mix the cornstarch with the cold water until smooth. With the sauce simmering, stir it in a little at a time until the glaze is as thick as you like.
 

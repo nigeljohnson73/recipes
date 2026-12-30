@@ -22,6 +22,11 @@ Add pasta to the pan, cover and simmer as per the packet instructions (about 8 m
 
 When cooked to al dente, drain most of the water from the pasta, leaving about 50 ml or so. Add the butter and mix gently to emulsify.
 
+## Add the cheese, optional (2 min)
+- 60 g gouda cheese, finely grated, optional
+
+For a lovely cheesy mix, stir in the gouda until it has melted. Skip this step if you want plain buttered noodles.
+
 ## Season (0 min)
 - salt
 
@@ -29,6 +34,3 @@ Check if seasoning is required and serve.
 
 ## Notes
 Campanelle pasta is a great pasta, but is really hard to find in the UK. If you can't find it, then any pasta will do; spirali, fusilli, conchiglie are all great as well.
-
-### Improvements
-- 60 g of Gouda cheese fine grated into the mix will add a lovely cheesy mix.
