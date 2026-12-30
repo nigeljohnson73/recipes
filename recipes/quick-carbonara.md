@@ -2,7 +2,7 @@
 title: Quick carbonara
 description: An easy to make carbonara inspired dish that's reasonably quick to make.
 servings: 4
-tags: [mains, ham, pasta, quick, 5*]
+tags: [mains, ham, pasta, quick, 5*, mushrooms]
 ---
 
 ## Put the pasta water on (0 min)

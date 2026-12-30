@@ -2,7 +2,7 @@
 title: Chicken tarragon in a white wine sauce
 description: This is not a healthy dish, but it is bloody lovely. You can prepare and make this in the time it takes to bake the baked mash recipe.
 servings: 5-6
-tags: [mains, chicken, 5*]
+tags: [mains, chicken, 5*, mushrooms]
 related: [baked-mash]
 ---
 

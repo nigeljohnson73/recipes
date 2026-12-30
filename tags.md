@@ -14,10 +14,12 @@ The front page shows tags in these groups. A tag that isn't listed here still wo
 - drinks
 
 ## Main ingredient
+- bacon
 - beef
 - beef mince
 - chicken
 - ham
+- mushrooms
 - pork
 - salmon
 - chocolate

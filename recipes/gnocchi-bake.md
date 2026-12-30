@@ -2,7 +2,7 @@
 title: Chicken and bacon gnocchi bake
 description: A very weird mac 'n cheese mash-up.
 servings: 6
-tags: [mains, chicken]
+tags: [mains, chicken, mushrooms, bacon]
 ---
 
 ## Heat the oven and water (0 min)
