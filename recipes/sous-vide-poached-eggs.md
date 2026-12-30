@@ -25,4 +25,13 @@ Lift the eggs out and put them in an ice bath for 1-3 minutes. This stops them c
 Tap around the middle of each egg and lift off the top. Slide the egg onto toast, or onto a slotted spoon to drain any stray liquid.
 
 ## Notes
-If your eggs are at room temperature, cook them for 1.5 minutes less.
+### Room-temperature eggs
+Cook them for about 1.5 minutes less. This method works by setting the white quickly before the yolk overcooks. An egg that starts at room temperature (about 20 °C) instead of fridge-cold (about 4 °C) lets the heat reach the yolk noticeably faster.
+
+### Egg sizes
+Most sous vide egg timings are for US Large eggs, which weigh about 57 g. That's the same as a UK Medium (53-63 g), and smaller than a UK Large (63-73 g).
+
+For eggs at room temperature:
+
+- UK Medium: about 11 minutes
+- UK Large: about 12 minutes

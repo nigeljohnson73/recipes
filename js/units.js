@@ -165,7 +165,7 @@ const looseSpoons = ml => (ml < 14 ? spoons(ml) : `${fraction(round(ml / 15, .5)
 function ounces(g) {
   const oz = g / OZ;
   if (oz < .2) return `${decimal(g)} g`;
-  const r = oz < 1 ? round(oz, .25) : oz < 10 ? round(oz, .5) : Math.round(oz);
+  const r = oz < 3 ? round(oz, .25) : oz < 10 ? round(oz, .5) : Math.round(oz);
   if (r < 16) return `${fraction(r)} oz`;
   const lb = Math.floor(r / 16), left = r % 16;
   return left ? `${lb} lb ${left} oz` : `${lb} lb`;
@@ -296,7 +296,7 @@ const article = (word, after) => (word ? `${word[0]}${/^(8|11(?!\d)|18(?!\d))/.t
 
 function temperatures(text, sys) {
   const oven = /oven|bake|roast/i.test(text), hasGas = /\bgas\b/i.test(text);
-  const re = /(\d{2,3})(?:\s*[-–]\s*(\d{2,3}))?\s*(?:°|º|degrees )?\s*([CF])\b(\s+fan)?(?:\s*\(\s*\d{2,3}\s*[°º]?\s*[CF]\s*\)|\s*\/\s*\d{2,3}\s*[°º]?\s*F\b)?/g;
+  const re = /(\d{2,3}|\b\d(?=\s*[°º]))(?:\s*[-–]\s*(\d{2,3}))?\s*(?:°|º|degrees )?\s*([CF])\b(\s+fan)?(?:\s*\(\s*\d{2,3}\s*[°º]?\s*[CF]\s*\)|\s*\/\s*\d{2,3}\s*[°º]?\s*F\b)?/g;
   return text.replace(re, (_, a, b, from, fan = '') => {
     const to = sys === 'us' ? 'F' : 'C';
     const conv = n => {

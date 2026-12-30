@@ -66,3 +66,7 @@ test('thin things stay thin', () => {
 test('tiny weights are not rounded up', () => { is('0.75 g saffron', 'uk', '0.75 g saffron'); is('3.4 g ground cinnamon', 'us', '3.4 g ground cinnamon'); });
 test('web addresses are left alone', () => assert.equal(t('[Video](https://x.com/a?v=20cm-100g-180C)', 'us'), '[Video](https://x.com/a?v=20cm-100g-180C)'));
 test('pieces of ginger', () => { is('1 piece ginger, about 6 cm long', 'metric', '1 piece ginger'); is('2 tbsp mirin', 'metric', '2 tbsp mirin'); });
+test('fridge temperatures convert', () => assert.equal(t('Chilled to 4 °C, not 20 °C.', 'us'), 'Chilled to 39 °F, not 68 °F.'));
+test('small weights keep their differences in ounces', () => {
+  assert.equal(t('Medium is 53-63 g and large is 63-73 g.', 'uk'), 'Medium is 1¾–2¼ oz and large is 2¼–2½ oz.');
+});
