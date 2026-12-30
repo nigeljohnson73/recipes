@@ -2,7 +2,7 @@
 title: Cheesy mash
 description: A luxurious mashed potato that goes with so much. There is a mild cheesiness to the flavour which can be enhanced or removed if preferred.
 servings: 4-6
-tags: [sides]
+tags: [sides, vegetarian]
 related: [beef-bourguignon, beef-stroganoff]
 ---
 

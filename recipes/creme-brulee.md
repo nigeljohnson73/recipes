@@ -2,7 +2,7 @@
 title: Creme brulee
 description: Sugar armoured custard.
 servings: 6 (180 ml ramekins)
-tags: [desserts]
+tags: [desserts, french, vegetarian]
 ---
 
 ## Heat the oven (40 min)

@@ -2,7 +2,7 @@
 title: Creme patissiere
 description: A rich and thick custard for eating on its own or inside eclairs, cream puffs etc.
 servings: 6
-tags: [desserts, topping]
+tags: [desserts, topping, french, vegetarian]
 related: [pie-crust]
 ---
 

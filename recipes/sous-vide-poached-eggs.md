@@ -2,7 +2,7 @@
 title: Sous vide poached eggs
 description: Poached eggs cooked in their shells in a water bath, so there's no swirling and no stray whites.
 servings: 1
-tags: [breakfast, vegetarian, sous vide]
+tags: [breakfast, vegetarian, sous vide, eggs]
 ---
 
 ## Heat the water bath (20 min)

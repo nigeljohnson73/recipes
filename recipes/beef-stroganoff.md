@@ -2,7 +2,7 @@
 title: Beef stroganoff
 description: A luxurious stew served over buttered noodles.
 servings: 4
-tags: [mains, beef, stew, 5*, mushrooms]
+tags: [mains, beef, stew, 5*, mushrooms, russian]
 related: [butter-noodles, cheesy-mash, baked-mash]
 ---
 

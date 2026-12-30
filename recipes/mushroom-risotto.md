@@ -2,7 +2,7 @@
 title: Mushroom risotto
 description: A hearty meal with bags of flavour.
 servings: 4
-tags: [mains, mushrooms]
+tags: [mains, mushrooms, italian]
 ---
 
 ## Soak the mushrooms (1 min)

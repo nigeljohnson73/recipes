@@ -2,7 +2,7 @@
 title: Hot chocolate
 description: A texturally rich, flavour rich chocolatey overload with added booze.
 servings: 1 (350 ml)
-tags: [drinks, chocolate]
+tags: [drinks, chocolate, vegetarian, quick]
 ---
 
 ## Warm the milk (7 min)

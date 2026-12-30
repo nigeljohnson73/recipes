@@ -2,7 +2,7 @@
 title: Baked potato mash
 description: A very creamy mash that does not use water... baked low and slow.
 servings: 4-6
-tags: [sides, snacks, mains, 5*]
+tags: [sides, snacks, mains, 5*, vegetarian]
 related: [beef-stroganoff, chicken-tarragon]
 ---
 

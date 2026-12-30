@@ -2,7 +2,7 @@
 title: Beef bourguignon
 description: InstaPot beef stew. Wonderful when served in a bowl with bread, or over mashed potatoes or noodles.
 servings: 6
-tags: [mains, beef, stew, instapot, 5*, mushrooms, bacon]
+tags: [mains, beef, stew, instapot, 5*, mushrooms, bacon, french]
 related: [cheesy-mash, butter-noodles]
 ---
 

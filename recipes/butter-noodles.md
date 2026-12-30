@@ -2,7 +2,7 @@
 title: Buttered noodles
 description: A luxurious noodle dish that can be used as a platform for lots of dishes, as a side, or a hefty main on its own.
 servings: 4-6
-tags: [sides]
+tags: [sides, pasta, vegetarian, quick]
 related: [beef-stroganoff, beef-bourguignon]
 ---
 

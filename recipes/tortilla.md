@@ -2,7 +2,7 @@
 title: Tortilla wraps
 description: Dry fried flat bread.
 servings: 6 (8 inch rounds)
-tags: [sides, bread, flatbread]
+tags: [sides, bread, flatbread, mexican, vegetarian, vegan]
 ---
 
 ## Mix the dough (15 min)

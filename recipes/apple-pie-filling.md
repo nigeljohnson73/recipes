@@ -2,7 +2,7 @@
 title: Apple pie filling
 description: A superb McDonald's-like pie filling.
 servings: 12 (deep pies)
-tags: [desserts, pie, pie filling]
+tags: [desserts, pie, pie filling, vegetarian, quick]
 related: [pie-crust]
 ---
 

@@ -18,7 +18,9 @@ The front page shows tags in these groups. A tag that isn't listed here still wo
 - beef
 - beef mince
 - chicken
+- eggs
 - ham
+- lamb
 - mushrooms
 - pork
 - salmon
@@ -38,8 +40,15 @@ The front page shows tags in these groups. A tag that isn't listed here still wo
 - baking
 
 ## Cuisine
+- american
+- british
 - chinese
+- french
 - indian
+- italian
+- japanese
+- mexican
+- russian
 - south african
 
 ## Equipment

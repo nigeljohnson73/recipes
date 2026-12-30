@@ -2,7 +2,7 @@
 title: Lemon sugar topping
 description: Sugar topping for muffins and pies.
 servings: 12
-tags: [desserts, pie, topping]
+tags: [desserts, pie, topping, vegetarian, vegan, quick]
 related: [pie-crust, raspberry-muffins]
 ---
 

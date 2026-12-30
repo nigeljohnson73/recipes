@@ -2,7 +2,7 @@
 title: Peanut sauce
 description: A generic peanut sauce for a satay covering.
 servings: 6
-tags: [sauces, chinese, quick]
+tags: [sauces, chinese, quick, vegetarian, vegan]
 related: [satay-chicken]
 ---
 

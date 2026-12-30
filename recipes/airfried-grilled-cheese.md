@@ -2,7 +2,7 @@
 title: Air fryer 'grilled cheese' and bacon
 description: Grilled cheese sarmies seemed to be the staple American dinner for kids in the 80s (apparently). You can take it up a notch with an air fryer.
 servings: 2 (4 small sandwiches)
-tags: [snacks, quick, air fryer, bacon]
+tags: [snacks, quick, air fryer, bacon, american]
 ---
 
 ## Cook the bacon (7 min)

@@ -2,7 +2,7 @@
 title: Sloppy Joes
 description: A less than sloppy version of the classic.
 servings: 8
-tags: [mains, beef mince, 5*]
+tags: [mains, beef mince, 5*, american]
 ---
 
 ## Prepare the mince (3 min)

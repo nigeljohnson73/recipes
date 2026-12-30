@@ -2,7 +2,7 @@
 title: Buttermilk pancakes
 description: Thick American-style pancakes, written in cups to show the conversion.
 servings: 4
-tags: [breakfast, vegetarian, weekend]
+tags: [breakfast, vegetarian, weekend, american, quick]
 ---
 
 ## Mix the batter (10 min)

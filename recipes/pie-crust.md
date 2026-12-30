@@ -2,7 +2,7 @@
 title: Sweet pie crust
 description: A very buttery, crumbly and sweet pastry crust.
 servings: 12 (deep pies with lids, or 18-20 without)
-tags: [desserts, pastry, pie]
+tags: [desserts, pastry, pie, baking, vegetarian]
 related: [apple-pie-filling, creme-patissiere, lemon-sugar-topping]
 ---
 

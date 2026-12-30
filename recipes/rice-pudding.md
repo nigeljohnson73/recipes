@@ -2,7 +2,7 @@
 title: Old fashioned rice pudding
 description: Old fashioned in that it used whole milk and an egg, not cream or condensed milk. Apart from that, it's all new.
 servings: 4
-tags: [desserts]
+tags: [desserts, vegetarian]
 ---
 
 ## Cook the rice (27 min)
