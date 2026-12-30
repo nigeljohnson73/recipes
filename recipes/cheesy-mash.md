@@ -35,10 +35,15 @@ Tip out any water in the pan and add the potatoes into the pan for mashing by ha
 
 Mix in the butter and cream until smooth.
 
+## Add the cheese (3 min)
+- 125 g mature cheddar, grated
+
+Take the pan off the heat and stir in the cheese a handful at a time until it has melted.
+
 ## Season (0 min)
 - salt
 
-Check if seasoning is required and serve.
+Taste first, as the cheese adds some salt. Season if required and serve.
 
 ## Notes
 

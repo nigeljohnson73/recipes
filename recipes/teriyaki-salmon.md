@@ -6,9 +6,9 @@ tags: [mains, salmon, quick, air fryer, 5*, japanese]
 related: [teriyaki-sauce]
 ---
 
-## Make the glaze (10 min)
+## Make the glaze (17 min)
 
-Make the [teriyaki glaze](#/recipe/teriyaki-sauce) (with the cornstarch).
+Make the [teriyaki glaze](#/recipe/teriyaki-sauce), including the optional step to thicken it. Set some aside for serving, so it doesn't touch the brush you use on the raw salmon.
 
 ## Prepare the salmon (5 min)
 - 3 salmon steaks, each about 130 g
@@ -32,7 +32,7 @@ While the salmon is finishing, the veg steam packs can be microwaved to pack gui
 
 ## Serve (1 min)
 
-Plate the salmon and spoon a couple of dollops of sauce over it. Add the veg and serve.
+Plate the salmon and spoon a couple of dollops of the glaze you set aside over it. Add the veg and serve.
 
 ## Notes
 Steamed veg bags can be found in the freezer aisle.

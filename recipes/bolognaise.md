@@ -26,7 +26,7 @@ Add another splash of oil to the pan and put the garlic in. Wait until aromatic 
 
 Add the mince and leave for a couple of minutes to brown, then start chopping and cooking out the pink bits.
 
-## Simmer with the tomatoes (85 min)
+## Simmer with the tomatoes (70 min)
 - 400 g crushed tomatoes, peeled
 - 15 g tomato paste
 - 500 g beef broth

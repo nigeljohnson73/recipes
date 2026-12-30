@@ -6,6 +6,10 @@ tags: [snacks, desserts, 5*, baking, chocolate, vegetarian]
 related: [lemon-sugar-topping]
 ---
 
+## Heat the oven (0 min)
+
+Preheat the oven to 180 °C.
+
 ## Mix the eggs and sugar (7 min)
 - 2 large eggs
 - 2 large egg yolks
@@ -43,7 +47,7 @@ Add muffin liners to your muffin tin and distribute the mix between them. Top wi
 
 ## Bake (32 min)
 
-Place in the centre of a preheated oven (set to 180 °C) for 30-32 minutes. They are done when a skewer slid in the thickest part comes out dry.
+Place in the centre of the oven for 30-32 minutes. They are done when a skewer slid in the thickest part comes out dry.
 
 ## Notes
 

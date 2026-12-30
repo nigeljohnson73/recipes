@@ -34,7 +34,7 @@ Add the liquids to the pan and bring to a simmer.
 
 ## Baste and reduce (10 min)
 
-Start to baste the chicken so the liquid gets into all the cuts on the surface. Let the sauce reduce down until it's sticky.
+Start to baste the chicken so the liquid gets into all the cuts on the surface. Let the sauce reduce down until it's sticky and the chicken reaches 75 °C in the thickest part.
 
 ## Serve (10 min)
 - chives, chopped, optional

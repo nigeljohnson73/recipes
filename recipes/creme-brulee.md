@@ -5,9 +5,9 @@ servings: 6 (180 ml ramekins)
 tags: [desserts, french, vegetarian]
 ---
 
-## Heat the oven (40 min)
+## Heat the oven (0 min)
 
-Preheat the oven to 140 °C.
+Preheat the oven to 140 °C. It will heat up while you make the custard.
 
 ## Warm the cream (21 min)
 - 720 g double cream

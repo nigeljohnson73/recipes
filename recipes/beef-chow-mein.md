@@ -42,9 +42,9 @@ In a little pool of oil, add the aromatics and cook until fragrant. Mix in well.
 Add the sliced beef, and cook until the pink has gone.
 
 ## Add the noodles (4 min)
-- 300 g egg noodles
+- 300 g egg noodles, fresh or ready-cooked
 
-Add the noodles and cook through.
+Add the noodles and cook through. If you only have dried noodles, boil and drain them first, as per the packet.
 
 ## Finish with the sauce (5 min)
 - 1 tbsp cornstarch

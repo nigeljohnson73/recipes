@@ -6,10 +6,6 @@ tags: [desserts, pastry, pie, baking, vegetarian]
 related: [apple-pie-filling, creme-patissiere, lemon-sugar-topping]
 ---
 
-## Heat the oven (0 min)
-
-Pre-heat your oven to 200 °C, or 180 °C fan.
-
 ## Prepare the tin (5 min)
 
 Butter and flour a 12 pie deep muffin tin.
@@ -33,6 +29,10 @@ Add to bowl and mix with your hands until dough comes together. If it's too dry 
 ## Chill the dough (30 min)
 
 Pull out of the bowl onto a work surface, cut in half and round off both pieces. Cover each bit in plastic wrap and fridge for around 30 minutes.
+
+## Heat the oven (0 min)
+
+Once the dough has chilled, pre-heat your oven to 200 °C, or 180 °C fan. It will heat up while you roll and fill the pies.
 
 ## Roll out (4 min)
 

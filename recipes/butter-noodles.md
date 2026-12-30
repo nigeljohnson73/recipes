@@ -6,7 +6,7 @@ tags: [sides, pasta, vegetarian, quick]
 related: [beef-stroganoff, beef-bourguignon]
 ---
 
-## Boil the water (2 min)
+## Boil the water (12 min)
 - water
 - salt
 

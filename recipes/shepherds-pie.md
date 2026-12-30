@@ -19,8 +19,10 @@ Heat the oil in a large pan and brown the lamb in batches. Lift it out, then sof
 - 2 tbsp tomato puree
 - 1 pint lamb stock
 - 1 tbsp Worcestershire sauce
+- salt, to taste
+- pepper, to taste
 
-Put the lamb back in the pan and stir in the flour and tomato puree. Add the stock and Worcestershire sauce, then simmer until thick.
+Put the lamb back in the pan and stir in the flour and tomato puree. Add the stock and Worcestershire sauce, then simmer until thick. Season with salt and pepper at the end, once it has reduced.
 
 ## Make the mash (25 min)
 - 2 lb potatoes, peeled and cut into chunks

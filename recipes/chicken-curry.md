@@ -11,7 +11,7 @@ tags: [mains, chicken, indian, quick]
 - pepper
 - neutral oil
 
-Large sided pan with oil on high. Season the chicken thighs and sear. Start on the 'skin' side for 3-4 minutes, then the other side for 2-3 minutes. Remove to a plate to rest. Then chop into bite size pieces.
+Large sided pan with oil on high. Season the chicken thighs and sear. Start on the 'skin' side for 3-4 minutes, then the other side for 2-3 minutes. Remove to a plate to rest. Then chop into bite size pieces. It won't be cooked through yet, as it finishes in the sauce.
 
 ## Blend the paste (3 min)
 - 1 medium onion
@@ -38,10 +38,10 @@ Add the curry constituents, mix and let bloom for about 30 seconds to 1 minute. 
 
 Add the paste, mix and let bloom for about 30 seconds to 1 minute.
 
-## Add the tomatoes (6 min)
+## Add the tomatoes and chicken (12 min)
 - 400 g crushed tomatoes, 1 can through the blender
 
-Reduce the heat to a medium, add tomatoes to the pot and cook with a lid for 3-4 minutes with a couple of stirs during cooking.
+Reduce the heat to a medium, add the tomatoes, then return the chicken and any juices to the pan. Simmer with a lid on for about 10 minutes, stirring a few times, until the chicken reaches 75 °C inside.
 
 ## Wilt the spinach (5 min)
 - 1 bag baby spinach

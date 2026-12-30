@@ -75,7 +75,7 @@ Season to taste. It won't need much.
 
 ## Warm the chicken through (1 min)
 
-Reduce the heat to medium-low. Add the chicken and any juices back and cover with the sauce to warm through.
+Reduce the heat to medium-low. Add the chicken and any juices back and cover with the sauce to warm through. The thickest part should reach 75 °C inside.
 
 ## Serve (0 min)
 
