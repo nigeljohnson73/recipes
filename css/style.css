@@ -194,6 +194,10 @@ footer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.6rem;
   .step .body.split { grid-template-columns: 20rem 1fr; }
   .totals { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; align-items: start; }
   .totals .items { display: grid; }
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3.5rem; align-items: start; }
+  .about > h1, .about > .lead { grid-column: 1 / -1; }
+  .about .share { align-items: start; } .about .share .prose { flex: 1 1 15.5rem; }
+  .about .share img { flex: none; width: 13rem; height: 13rem; }
   .menu li { grid-template-columns: 1fr auto auto; column-gap: 2rem; }
   .menu .serves { grid-row: auto; grid-column: auto; } .menu li > .link { grid-column: 3; }
 }
