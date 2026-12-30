@@ -8,10 +8,16 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private browsing: carry on without saving */ } },
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const load = async path => { const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
 // The version of the page itself, filled in when it is published.
 const build = (() => { try { return JSON.parse(document.querySelector('meta[name="build"]').content); } catch { return null; } })();
-const v = build ? `?v=${build.version}` : '';
+// Files come from this version's own folder (see scripts/build.mjs), or from outside it if that folder has been replaced.
+const load = async path => {
+  const get = p => fetch(p, { cache: 'no-cache' });
+  let r = await get(build ? `v${build.version}/${path}` : path);
+  if (build && r.status === 404) r = await get(path);
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r;
+};
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 let units = ['metric', 'uk', 'us'].includes(store.get('units')) ? store.get('units') : 'metric';
@@ -46,7 +52,7 @@ const stepper = (r, title) => {
 const shopping = () => store.get('shopping', []).filter(id => index.recipes.some(r => r.id === id));
 const recipeText = new Map();     // recipe files already read, so changing a number doesn't fetch them again
 async function readRecipe(entry) {
-  const recipe = parseRecipe(await (await load(`recipes/${encodeURIComponent(entry.file)}?v=${entry.version}`)).text());
+  const recipe = parseRecipe(await (await load(`recipes/${encodeURIComponent(entry.file)}`)).text());
   recipeText.set(entry.id, recipe); return recipe;
 }
 function shoppingCount() {
@@ -439,6 +445,6 @@ themeButton.addEventListener('click', () => { const t = isDark() ? 'light' : 'da
 device.addEventListener('change', label); label();
 
 try {
-  const [i, tags, conversions] = await Promise.all([load('index.json').then(r => r.json()), load(`tags.md${v}`).then(r => r.text()), load(`conversions.md${v}`).then(r => r.text())]);
+  const [i, tags, conversions] = await Promise.all([load('index.json').then(r => r.json()), load('tags.md').then(r => r.text()), load('conversions.md').then(r => r.text())]);
   index = i; groups = parseTagGroups(tags); loadConversions(conversions); shoppingCount(); await route(); scrollTo(0, places[location.hash] || 0);
 } catch { app.innerHTML = '<div class="message"><p>The recipes couldn’t be loaded. Check your connection.</p><p><button class="action" type="button" onclick="location.reload()">Try again</button></p></div>'; }

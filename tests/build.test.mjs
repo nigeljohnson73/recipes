@@ -28,14 +28,10 @@ test('each publish has its own version', () => {
   assert.deepEqual(buildInfo({ GITHUB_RUN_NUMBER: '14', GITHUB_SHA: 'abcdef1234567' }, now), { version: '1.14', date: '2026-12-30T18:00:00.000Z', commit: 'abcdef1' });
   assert.equal(buildInfo({}, now).version, 'preview');
 });
-test('every file of a version is asked for by that version, so old and new cannot mix', () => {
-  const b = { version: '1.23', date: 'd', commit: 'c' };
-  assert.equal(stamp('index.html', '<link href="css/style.css"><script src="js/app.js"></script><meta name="build" content="">', b), '<link href="css/style.css?v=1.23"><script src="js/app.js?v=1.23"></script><meta name="build" content="{&quot;version&quot;:&quot;1.23&quot;,&quot;date&quot;:&quot;d&quot;,&quot;commit&quot;:&quot;c&quot;}">');
-  assert.equal(stamp('js/pdf.js', "import { a } from './units.js';\nimport { b } from './recipe.js';", b), "import { a } from './units.js?v=1.23';\nimport { b } from './recipe.js?v=1.23';");
-  assert.equal(stamp('sw.js', "const VERSION = '';", b), "const VERSION = '1.23';");
-});
-test('the real files are all stamped', () => {
-  const b = { version: '9.9', date: '', commit: '' }, get = f => stamp(f, readFileSync(f, 'utf8'), b);
-  assert.match(get('index.html'), /style\.css\?v=9\.9/); assert.match(get('index.html'), /app\.js\?v=9\.9/); assert.match(get('index.html'), /quot;9\.9/); assert.match(get('sw.js'), /VERSION = '9\.9'/);
-  for (const f of ['js/app.js', 'js/recipe.js', 'js/pdf.js']) assert.doesNotMatch(get(f), /from '\.\/\w+\.js'/, f);
+test('each version is loaded from a folder of its own', () => {
+  const b = { version: '1.23', date: 'd', commit: 'c' }, get = f => stamp(f, readFileSync(f, 'utf8'), b), page = get('index.html');
+  assert.match(page, /rel="stylesheet" href="v1\.23\/css\/style\.css" onerror="[^"]*'css\/style\.css'"/);
+  assert.match(page, /type="module" src="v1\.23\/js\/app\.js" onerror="[^"]*'js\/app\.js'/);
+  assert.match(page, /name="build" content="{&quot;version&quot;:&quot;1\.23&quot;/);
+  assert.match(get('sw.js'), /VERSION = '1\.23'/); assert.match(get('css/style.css'), /url\(\.\.\/\.\.\/fonts\/cabin/);
 });
