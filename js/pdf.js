@@ -130,9 +130,9 @@ function layOut(recipe, { units, site, link }, { jsPDF, regular, bold }, scale) 
     if (time) { font(11, true, SOFT); doc.text(time, PAGE.w - PAGE.side, y + base(13), { align: 'right' }); }
     write([{ text: `${n + 1}. ${s.title}`, bold: true }], { size: 13, w: width - timeWidth, after: .8 });
     for (const i of s.ingredients) {
-      for (const line of wrap(amount(formatIngredient(i, units)), width - 5, 10.5)) {
-        const lh = lineHeight(10.5); room(lh); doc.setFillColor(RIM); doc.rect(PAGE.side, y, .8, lh + .1, 'F'); draw(line, PAGE.side + 5, 10.5, INK); y += lh;
-      }
+      wrap(amount(formatIngredient(i, units)), width - 10, 10.5).forEach((line, k) => {   // wrapped lines sit further in
+        const lh = lineHeight(10.5); room(lh); doc.setFillColor(RIM); doc.rect(PAGE.side, y, .8, lh + .1, 'F'); draw(line, PAGE.side + (k ? 10 : 5), 10.5, INK); y += lh;
+      });
     }
     if (s.ingredients.length) y += 1.6;
     prose(s.text, PAGE.side, width);

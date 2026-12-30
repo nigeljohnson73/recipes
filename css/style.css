@@ -100,7 +100,8 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 .step h3 { font-size: 1.35rem; line-height: 1.25; }
 .step .mins { font-weight: 600; color: var(--soft); white-space: nowrap; }
 .step .body { display: grid; gap: .8rem 2.5rem; margin-top: .7rem; }
-.uses { border-left: 4px solid var(--rim); padding-left: 1rem; align-self: start; }
+.uses { border-left: 4px solid var(--rim); padding-left: 1rem; align-self: start; display: grid; gap: .5rem; }
+.uses li { padding-left: 1.3rem; text-indent: -1.3rem; line-height: 1.35; }   /* wrapped lines sit in from the next ingredient */
 .prose { max-width: 62ch; font-size: 1.1rem; line-height: 1.55; }
 .prose > * + * { margin-top: .8rem; }
 .prose ol, .prose ul { padding-left: 1.4rem; }
