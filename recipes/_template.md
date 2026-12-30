@@ -2,7 +2,7 @@
 title: Name of the recipe
 description: One sentence about it.
 servings: 4
-tags: [dinner, quick]
+tags: [mains, quick]
 related: [tomato-soup]
 ---
 

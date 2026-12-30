@@ -59,3 +59,10 @@ test('amounts inside instructions', () => {
   assert.equal(t('Grease a 9 inch tin.', 'metric'), 'Grease a 23 cm tin.');
   assert.equal(t('Stir for 10 minutes, then add 2 eggs.', 'us'), 'Stir for 10 minutes, then add 2 eggs.');
 });
+test('thin things stay thin', () => {
+  assert.equal(t('Roll out until 2 mm thick.', 'us'), 'Roll out until 1/16 inch thick.');
+  assert.equal(t('Roll out to a 3mm sheet.', 'uk'), 'Roll out to a 1/8 inch sheet.');
+});
+test('tiny weights are not rounded up', () => { is('0.75 g saffron', 'uk', '0.75 g saffron'); is('3.4 g ground cinnamon', 'us', '3.4 g ground cinnamon'); });
+test('web addresses are left alone', () => assert.equal(t('[Video](https://x.com/a?v=20cm-100g-180C)', 'us'), '[Video](https://x.com/a?v=20cm-100g-180C)'));
+test('pieces of ginger', () => { is('1 piece ginger, about 6 cm long', 'metric', '1 piece ginger'); is('2 tbsp mirin', 'metric', '2 tbsp mirin'); });

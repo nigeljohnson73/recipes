@@ -41,6 +41,8 @@ main { outline: none; }
 .theme { background: none; border: 0; padding: .5rem; min-width: 3.4rem; font-size: .9rem; font-weight: 600; color: var(--soft); }
 
 /* Front page */
+.filter summary { cursor: pointer; font-weight: 600; padding: .3rem 0; }
+.filter[open] summary { margin-bottom: .8rem; }
 .front { display: grid; gap: 1.6rem; padding-block: 1rem 3rem; }
 .tags { display: grid; gap: .9rem; align-content: start; }
 .tags h2 { font-size: .95rem; font-weight: 600; color: var(--soft); margin-bottom: .35rem; }
@@ -101,7 +103,10 @@ input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
 .uses { border-left: 4px solid var(--rim); padding-left: 1rem; align-self: start; }
 .prose { max-width: 62ch; font-size: 1.1rem; line-height: 1.55; }
 .prose > * + * { margin-top: .8rem; }
-.prose ol { padding-left: 1.4rem; }
+.prose ol, .prose ul { padding-left: 1.4rem; }
+.prose ul { list-style: disc; }
+.prose h3 { font-size: 1.15rem; }
+.prose h3 + * { margin-top: .3rem; }
 
 /* Finished: fades towards the background, so lighter in light and darker in dark */
 .items li:has(input:checked) .text { opacity: .4; text-decoration: line-through; }
@@ -117,6 +122,7 @@ footer { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding-block: 1.2re
 @media (min-width: 54rem) {
   .front { grid-template-columns: 15rem 1fr; gap: 3.5rem; padding-top: 1.6rem; }
   .tags { gap: 1.4rem; }
+  .filter summary { display: none; }
   .front .notice { grid-column: 1 / -1; }
   .step .body.split { grid-template-columns: 17rem 1fr; }
 }

@@ -44,6 +44,8 @@ Words that are counted rather than weighed, as in "2 cloves garlic".
 - drizzle
 - glug
 - knob
+- piece
+- thumb
 - handful
 - bunch
 - sprig
@@ -119,4 +121,4 @@ These stay as millilitres or spoons.
 
 - milk, buttermilk, water, stock, broth, cream, double cream, single cream
 - oil, vinegar, wine, juice, sauce, passata, beer, cider, rum, brandy
-- extract, essence, beans
+- extract, essence, beans, mirin, ketchup

@@ -164,7 +164,7 @@ function spoons(ml) {
 const looseSpoons = ml => (ml < 14 ? spoons(ml) : `${fraction(round(ml / 15, .5))} tbsp`);
 function ounces(g) {
   const oz = g / OZ;
-  if (oz < .2) return `${decimal(metricRound(g))} g`;
+  if (oz < .2) return `${decimal(g)} g`;
   const r = oz < 1 ? round(oz, .25) : oz < 10 ? round(oz, .5) : Math.round(oz);
   if (r < 16) return `${fraction(r)} oz`;
   const lb = Math.floor(r / 16), left = r % 16;
@@ -318,13 +318,17 @@ function lengths(text, sys) {
     const conv = s => {
       const n = toNumber(s) * (unit === 'mm' ? .1 : 1);
       if (inch) { const cm = n * 2.54; return decimal(cm < 8 ? round(cm, .5) : Math.round(cm)); }
-      const i = n / 2.54; return fraction(i < 3 ? Math.max(round(i, .25), .25) : Math.round(i));
+      const i = n / 2.54; if (i < .19) return i < .09 ? '1/16' : '1/8';
+      return fraction(i < 3 ? Math.max(round(i, .25), .25) : Math.round(i));
     };
     const out = `${conv(a)}${b ? join + conv(b) : ''} ${inch ? 'cm' : 'inch'}`;
     return article(art, out) + out;
   });
 }
 export function convertText(text, sys) {
+  return text.split(/(https?:\/\/[^\s)]+)/).map((s, n) => (n % 2 ? s : convertPlain(s, sys))).join('');
+}
+function convertPlain(text, sys) {
   const re = new RegExp(`(\\b[Aa]n? )?(?<![\\d.,/])${RANGE}\\s*(${unitPattern})(?![\\p{L}\\d])`, 'giu');
   const amounts = text.replace(re, (all, art, a, b, word, at) => {
     const unit = units.get(word.toLowerCase().replace(/\s+/g, ' '));

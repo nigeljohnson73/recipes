@@ -2,7 +2,7 @@
 title: Garlic bread
 description: Crisp at the edges and soft in the middle.
 servings: 4
-tags: [side, bread, vegetarian, quick]
+tags: [sides, bread, vegetarian, quick]
 related: [tomato-soup, shepherds-pie]
 ---
 

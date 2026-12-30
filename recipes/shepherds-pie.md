@@ -2,7 +2,7 @@
 title: Shepherd's pie
 description: Lamb and gravy under buttery mash, written in pounds and pints to show the conversion.
 servings: 6
-tags: [dinner, comfort food, batch cooking]
+tags: [mains, comfort food, batch cooking]
 related: [garlic-bread]
 ---
 

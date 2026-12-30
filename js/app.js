@@ -11,6 +11,8 @@ const load = async path => { const r = await fetch(path, { cache: 'no-cache' });
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 let units = ['metric', 'uk', 'us'].includes(store.get('units')) ? store.get('units') : 'metric';
+const wide = matchMedia('(min-width: 54rem)');
+let tagsOpen = false;             // phones: whether the tag list is unfolded
 let index, groups, open = null;   // open: the recipe on screen, { id, file, recipe }
 
 /* Front page */
@@ -29,10 +31,10 @@ function front(chosen) {
   const errors = index.problems.filter(p => p.level === 'error');
   app.innerHTML = `<div class="front">
     ${errors.length ? `<details class="notice"><summary>${plural(errors.length, 'thing')} to fix in the recipe files</summary><ul>${errors.map(p => `<li><b>${esc(p.file)}</b><br>${esc(p.message)}</li>`).join('')}</ul></details>` : ''}
-    <nav class="tags" aria-label="Filter by tag">${sections.map(g => `<section><h2>${esc(g.name)}</h2><ul class="chips">${g.tags.map(chip).join('')}</ul></section>`).join('')}</nav>
+    <details class="filter"${wide.matches || tagsOpen ? ' open' : ''}><summary>Filter by tag${chosen.length ? ` (${chosen.length} chosen)` : ''}</summary><nav class="tags" aria-label="Filter by tag">${sections.map(g => `<section><h2>${esc(g.name)}</h2><ul class="chips">${g.tags.map(chip).join('')}</ul></section>`).join('')}</nav></details>
     <section>
       <div class="found"><h1 aria-live="polite">${chosen.length ? `${plural(shown.length, 'recipe')} tagged ${esc(chosen.join(' and '))}` : 'All recipes'}</h1>${chosen.length ? '<button class="link" type="button" data-clear-tags>Clear tags</button>' : ''}</div>
-      <ul class="list">${shown.map(r => `<li><a href="#/recipe/${r.id}"><strong>${esc(r.title)}</strong><span class="time">${formatMinutes(r.minutes)}${r.timeIncomplete ? '+' : ''}</span><span class="what">${esc(r.description)}</span><span class="serves">Serves ${esc(r.servings)}</span></a></li>`).join('')}</ul>
+      <ul class="list">${shown.map(r => `<li><a href="#/recipe/${r.id}"><strong>${esc(r.title)}</strong><span class="time">${formatMinutes(r.minutes)}${r.timeIncomplete ? '+' : ''}</span><span class="what">${esc(r.description)}</span><span class="serves">Serves ${esc(r.servings.replace(/\s*\(.*\)$/, ''))}</span></a></li>`).join('')}</ul>
       ${all.length ? '' : '<p class="message">There are no recipes yet. Add one to the recipes folder and it will appear here.</p>'}
     </section></div>`;
   footer();
@@ -45,7 +47,9 @@ const inline = s => esc(convertText(s, units))
 const prose = text => text.split(/\n\s*\n/).filter(b => b.trim()).map(block => {
   const lines = block.trim().split('\n');
   if (/^\d+[.)]\s/.test(lines[0])) return `<ol>${block.trim().split(/\n(?=\d+[.)]\s)/).map(l => `<li>${inline(l.replace(/^\d+[.)]\s+/, '').replace(/\n\s*/g, ' '))}</li>`).join('')}</ol>`;
-  return `<p>${inline(lines.map(l => l.replace(/^#+\s*/, '')).join(' '))}</p>`;
+  if (/^###\s/.test(lines[0])) return `<h3>${inline(lines[0].replace(/^#+\s*/, ''))}</h3>${lines.length > 1 ? prose(lines.slice(1).join('\n')) : ''}`;
+  if (/^[-*]\s/.test(lines[0])) return `<ul>${block.trim().split(/\n(?=[-*]\s)/).map(l => `<li>${inline(l.replace(/^[-*]\s+/, '').replace(/\n\s*/g, ' '))}</li>`).join('')}</ul>`;
+  return `<p>${inline(lines.join(' '))}</p>`;
 }).join('');
 const words = i => `<span class="text">${i.amount ? `<b>${esc(i.amount)}</b> ` : ''}${esc(i.name)}${i.prep ? `<i>, ${esc(convertText(i.prep, units))}</i>` : ''}</span>`;
 
@@ -72,7 +76,7 @@ function show() {
       <div class="trays">${prep.map(([s, n]) => `<section class="tray"><h3>${n + 1}. ${esc(s.title)}</h3><ul class="items">${s.ingredients.map((i, k) => `<li><label>${box(`p:${s.title}:${k}:${i.raw}`)}${words(formatIngredient(i, units))}</label></li>`).join('')}</ul></section>`).join('')}</div></section>
 
     <section class="part" id="steps"><header><h2>Steps</h2></header>
-      ${r.steps.map((s, n) => `<section class="step${fold('s:' + s.title)}"><header><h3>${n + 1}. ${esc(s.title)}</h3>${s.minutes === null ? '' : `<span class="mins">${formatMinutes(s.minutes)}</span>`}${finish('s:' + s.title, 'Done', s.title)}</header>
+      ${r.steps.map((s, n) => `<section class="step${fold('s:' + s.title)}"><header><h3>${n + 1}. ${esc(s.title)}</h3>${!s.minutes ? '' : `<span class="mins">${formatMinutes(s.minutes)}</span>`}${finish('s:' + s.title, 'Done', s.title)}</header>
         <div class="body${s.ingredients.length ? ' split' : ''}">${s.ingredients.length ? `<ul class="uses items">${s.ingredients.map(i => `<li>${words(formatIngredient(i, units))}</li>`).join('')}</ul>` : ''}<div class="prose">${prose(s.text)}</div></div></section>`).join('')}</section>
     ${r.notes ? `<section class="part"><h2>Notes</h2><div class="prose">${prose(r.notes)}</div></section>` : ''}
     ${related.length ? `<section class="part"><h2>Related recipes</h2><ul class="related">${related.map(x => `<li><a href="#/recipe/${x.id}">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
@@ -131,6 +135,9 @@ app.addEventListener('change', e => {
   store.set(`done:${open.id}`, [...done]);
   if (e.target.closest('.finish')) e.target.closest('section').classList.toggle('folded', e.target.checked);
 });
+
+app.addEventListener('toggle', e => { if (e.target.matches('.filter') && !wide.matches) tagsOpen = e.target.open; }, true);
+wide.addEventListener('change', () => { const f = app.querySelector('.filter'); if (f) f.open = wide.matches || tagsOpen; });
 
 /* Settings */
 for (const input of document.querySelectorAll('[name="units"]')) {

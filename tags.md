@@ -5,17 +5,44 @@ The front page shows tags in these groups. A tag that isn't listed here still wo
 ## Meal
 - breakfast
 - lunch
-- dinner
-- side
-- dessert
+- starters
+- mains
+- sides
+- snacks
+- sauces
+- desserts
+- drinks
+
+## Main ingredient
+- beef
+- beef mince
+- chicken
+- ham
+- pork
+- salmon
+- chocolate
 
 ## Type
 - soup
 - salad
+- stew
 - pasta
 - pie
+- pie filling
+- pastry
+- topping
 - bread
+- flatbread
 - baking
+
+## Cuisine
+- chinese
+- indian
+- south african
+
+## Equipment
+- air fryer
+- instapot
 
 ## Diet
 - vegetarian
@@ -23,7 +50,8 @@ The front page shows tags in these groups. A tag that isn't listed here still wo
 - gluten-free
 - dairy-free
 
-## Occasion
+## Good for
+- 5*
 - quick
 - comfort food
 - batch cooking
