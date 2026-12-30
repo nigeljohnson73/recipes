@@ -1,5 +1,5 @@
 import { parseRecipe, parseTagGroups, formatMinutes, blocks, matches, respell, usedIn, readServings, showServings, forServings, writtenFor, shoppingText } from './recipe.js';
-import { loadConversions, formatIngredient, addUp, toBuy, convertText } from './units.js';
+import { loadConversions, formatIngredient, addUp, toGather, convertText } from './units.js';
 import { prepare, makePdf } from './pdf.js';
 
 const app = document.getElementById('app'), foot = document.getElementById('foot');
@@ -236,7 +236,7 @@ async function shoppingPage() {
   footer();
 }
 const sendLabel = navigator.share ? 'Send the list' : 'Copy the list';
-const shoppingItems = entries => toBuy(entries.flatMap(e => forServings(recipeText.get(e.id), servingsOf(e)).steps.flatMap(s => s.ingredients)), units);
+const shoppingItems = entries => toGather(entries.flatMap(e => forServings(recipeText.get(e.id), servingsOf(e)).steps.flatMap(s => s.ingredients)), units);
 // Sends only what is still to get.
 async function send(button) {
   const entries = shopping().map(id => index.recipes.find(r => r.id === id)), bought = new Set(store.get('bought', []));

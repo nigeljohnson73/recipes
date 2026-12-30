@@ -271,7 +271,7 @@ function singular(name) {
     .replace(/(ss|x|ch|sh)es$/, '$1').replace(/([^su])s$/, '$1');
 }
 
-export function addUp(items, sys, whole = false) {
+export function addUp(items, sys) {
   const groups = new Map();
   for (const i of items) {
     const key = singular(i.name);
@@ -289,7 +289,6 @@ export function addUp(items, sys, whole = false) {
   }
   return [...groups.values()].map(g => {
     const bits = [];
-    if (whole) for (const t of [...g.packs.values(), ...g.counts.values()]) { t.lo = Math.ceil(t.lo - 1e-6); t.hi = Math.ceil(t.hi - 1e-6); }
     for (const p of g.packs.values()) bits.push(packed(p.pack, p.lo, p.hi, sys));
     if (g.parts.length) bits.push(measured(g.parts, g.perMl, sys));
     for (const c of g.counts.values()) bits.push(counted(c.lo, c.hi) + (c.label ? ' ' + many(c.hi, c.label) : ''));
@@ -301,8 +300,8 @@ export function addUp(items, sys, whole = false) {
   });
 }
 
-// What to buy: nobody sells a quarter of a shallot, and water comes out of the tap.
-export const toBuy = (items, sys) => addUp(items.filter(i => !/^((ice|iced|cold|cool|warm|lukewarm|tepid|hot|boiling|boiled|tap|pasta|cooking) )*water$/i.test(i.name)), sys, true);
+// What to fetch from the pantry: everything but the water, which comes out of the tap.
+export const toGather = (items, sys) => addUp(items.filter(i => !/^((ice|iced|cold|cool|warm|lukewarm|tepid|hot|boiling|boiled|tap|pasta|cooking) )*water$/i.test(i.name)), sys);
 
 /* ---------- amounts inside instructions ---------- */
 
