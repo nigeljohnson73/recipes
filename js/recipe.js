@@ -81,7 +81,7 @@ export function forServings(recipe, n) {
   if (!base || !n || n === base) return recipe;
   return { ...recipe, steps: recipe.steps.map(s => ({ ...s, ingredients: s.ingredients.map(i => scale(i, n / base)) })) };
 }
-export const shoppingText = (recipes, items) => ['Shopping list', ...recipes.map(r => `${r.title} (${r.servings})`), '', ...items.map(i => `• ${[i.amount, i.name].filter(Boolean).join(' ')}${i.prep ? ` (${i.prep})` : ''}`)].join('\n');
+export const shoppingText = (recipes, items) => ['From the pantry', ...recipes.map(r => `${r.title} (${r.servings})`), '', ...items.map(i => `• ${[i.amount, i.name].filter(Boolean).join(' ')}${i.prep ? ` (${i.prep})` : ''}`)].join('\n');
 
 // The text of a step or note, as headings, paragraphs and lists.
 export function blocks(text) {

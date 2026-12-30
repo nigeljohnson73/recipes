@@ -47,7 +47,7 @@ test('a recipe for a different number', () => {
 });
 test('the shopping list as a message', () => assert.equal(
   shoppingText([{ title: 'Soup', servings: 'serves 4' }], [{ amount: '2', name: 'onions', prep: '' }, { amount: '', name: 'chives', prep: 'optional' }]),
-  'Shopping list\nSoup (serves 4)\n\n• 2 onions\n• chives (optional)'));
+  'From the pantry\nSoup (serves 4)\n\n• 2 onions\n• chives (optional)'));
 test('the shopping list rounds up what comes whole, and leaves out tap water', () => {
   const buy = lines => toBuy(lines.map(l => scale(p(l), 1.25)), 'metric').map(i => [i.amount, i.name].filter(Boolean).join(' '));
   assert.deepEqual(buy(['1 shallot', '1 x 400 g tin tomatoes', '100 g butter', '100 ml cold water', '500 ml water, boiling', '100 ml coconut water']), ['2 shallots', '2 × 400 g tins tomatoes', '125 g butter', '125 ml coconut water']);

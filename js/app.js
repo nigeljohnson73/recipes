@@ -39,7 +39,7 @@ const stepper = (r, title) => {
   return `<div class="serves"><span class="soft">${word}</span>${y.base ? button(-y.step, '−', 'Fewer') : ''}<b>${esc(amount)}</b>${y.base ? button(y.step, '+', 'More') : ''}${note ? `<span class="soft">${esc(note)}</span>` : ''}</div>`;
 };
 
-/* Shopping list: the recipes on it, and what has been ticked off */
+/* Pantry list (“shopping” in the code): the recipes on it, and what has been ticked off */
 const shopping = () => store.get('shopping', []).filter(id => index.recipes.some(r => r.id === id));
 const recipeText = new Map();     // recipe files already read, so changing a number doesn't fetch them again
 async function readRecipe(entry) {
@@ -48,7 +48,7 @@ async function readRecipe(entry) {
 }
 function shoppingCount() {
   const n = shopping().length, a = document.querySelector('.shop');
-  a.innerHTML = `Shopping${n ? ` <b>${n}</b>` : ''}`; a.setAttribute('aria-label', `Shopping list${n ? `, ${plural(n, 'recipe')}` : ''}`);
+  a.innerHTML = `Pantry${n ? ` <b>${n}</b>` : ''}`; a.setAttribute('aria-label', `Pantry list${n ? `, ${plural(n, 'recipe')}` : ''}`);
 }
 // More is needed of these, so a tick from before no longer means it has all been bought.
 function needMore(id) {
@@ -198,7 +198,7 @@ function show() {
     <nav class="jump" aria-label="Parts of this recipe"><button type="button" data-jump="ingredients">Ingredients</button><button type="button" data-jump="prep">Mise en place</button><button type="button" data-jump="steps">Steps</button><button type="button" class="clear" data-clear-ticks${done.size ? '' : ' hidden'}>Clear ticks</button></nav>
 
     <section class="part${folded('all:ingredients')}" id="ingredients"><header>${heading(2, 'Ingredients', done.has('all:ingredients'))}${finish('all:ingredients', 'Got it all', 'ingredients')}</header>
-      <p class="tolist">${listed ? '<a class="link" href="#/shopping">On your shopping list</a>' : '<button class="link" type="button" data-add>Add to shopping list</button>'}</p>
+      <p class="tolist">${listed ? '<a class="link" href="#/pantry">On your pantry list</a>' : '<button class="link" type="button" data-add>Add to pantry list</button>'}</p>
       <div class="totals">${[totals.slice(0, half), totals.slice(half)].map(list => `<ul class="items">${list.map(i => `<li><label>${box('i:' + i.key)}${words(i)}</label></li>`).join('')}</ul>`).join('')}</div></section>
 
     <section class="part${folded('all:prep')}" id="prep"><header>${heading(2, 'Mise en place', done.has('all:prep'))}<p>Portion these before you start</p>${finish('all:prep', 'All ready', 'mise en place')}</header>
@@ -218,30 +218,30 @@ function show() {
 
 /* Shopping list page */
 async function shoppingPage() {
-  open = null; document.title = 'Shopping list – Nosh';
+  open = null; document.title = 'From the pantry – Nosh';
   const at = location.hash, entries = shopping().map(id => index.recipes.find(r => r.id === id));
   if (!entries.length) {
-    app.innerHTML = '<article class="recipe"><h1>Shopping list</h1><p class="lead">Nothing on it yet. Open a recipe and choose “Add to shopping list”. Add several, and their ingredients are added together.</p><p class="actions"><a href="#/">See all recipes</a></p></article>';
+    app.innerHTML = '<article class="recipe"><h1>From the pantry</h1><p class="lead">Nothing on it yet. Open a recipe and choose “Add to pantry list”. Add several, and their ingredients are added together.</p><p class="actions"><a href="#/">See all recipes</a></p></article>';
     return footer();
   }
   try { await Promise.all(entries.filter(e => !recipeText.has(e.id)).map(readRecipe)); }
-  catch { if (location.hash === at) problem('The shopping list couldn’t be loaded. Check your connection.', true); return; }
+  catch { if (location.hash === at) problem('The pantry list couldn’t be loaded. Check your connection.', true); return; }
   if (location.hash !== at) return;
   const items = shoppingItems(entries), bought = new Set(store.get('bought', [])), half = Math.ceil(items.length / 2);
-  app.innerHTML = `<article class="recipe shoppinglist"><h1>Shopping list</h1>
+  app.innerHTML = `<article class="recipe shoppinglist"><h1>From the pantry</h1>
     <ul class="menu">${entries.map(e => `<li><a href="#/recipe/${e.id}">${esc(e.title)}</a>${stepper(e, e.title)}<button class="link" type="button" data-remove="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">Remove</button></li>`).join('')}</ul>
-    <section class="part"><h2>To buy</h2>
+    <section class="part"><h2>Gather these</h2>
       <div class="totals">${[items.slice(0, half), items.slice(half)].map(list => `<ul class="items">${list.map(i => `<li><label><input type="checkbox" data-buy="${esc(i.key)}"${bought.has(i.key) ? ' checked' : ''}>${words(i)}</label></li>`).join('')}</ul>`).join('')}</div></section>
     <p class="actions"><button class="action" type="button" data-send>${sendLabel}</button><button class="link" type="button" data-empty>Clear the list</button></p></article>`;
   footer();
 }
 const sendLabel = navigator.share ? 'Send the list' : 'Copy the list';
 const shoppingItems = entries => toBuy(entries.flatMap(e => forServings(recipeText.get(e.id), servingsOf(e)).steps.flatMap(s => s.ingredients)), units);
-// Sends only what is still to buy.
+// Sends only what is still to get.
 async function send(button) {
   const entries = shopping().map(id => index.recipes.find(r => r.id === id)), bought = new Set(store.get('bought', []));
   const text = shoppingText(entries.map(e => ({ title: e.title, servings: makes(e, servingsOf(e)).toLowerCase() })), shoppingItems(entries).filter(i => !bought.has(i.key)));
-  if (navigator.share) { try { await navigator.share({ title: 'Shopping list', text }); } catch { /* closed without sharing */ } return; }
+  if (navigator.share) { try { await navigator.share({ title: 'From the pantry', text }); } catch { /* closed without sharing */ } return; }
   try { await navigator.clipboard.writeText(text); button.textContent = 'List copied'; } catch { button.textContent = 'Couldn’t copy the list'; }
   setTimeout(() => { button.textContent = sendLabel; }, 3000);
 }
@@ -253,7 +253,7 @@ function about() {
   const b = index.build, when = new Date(b.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   app.innerHTML = `<article class="recipe about">
     <h1>About Nosh</h1>
-    <p class="lead">${plural(index.recipes.length, 'recipe')}, with shopping totals, a prep list and steps you can tick off as you cook. Change how many people you’re feeding and the amounts follow. Add several recipes to the shopping list and it adds them together.</p>
+    <p class="lead">${plural(index.recipes.length, 'recipe')}, with shopping totals, a prep list and steps you can tick off as you cook. Change how many people you’re feeding and the amounts follow. Add several recipes to the pantry list and it adds them together.</p>
     <section class="part"><h2>Share it</h2>
       <div class="share"><img src="qr.svg" alt="QR code that opens this site" width="240" height="240">
         <div class="prose"><p>Point a phone camera at the code to open the site, or send the link.</p>
@@ -299,7 +299,8 @@ async function route() { await go(); shownHash = location.hash; stayAwake(); }
 async function go() {
   const hash = location.hash.slice(1) || '/', [path, query = ''] = hash.split('?');
   if (path === '/about') return about();
-  if (path === '/shopping') return shoppingPage();
+  if (path === '/shopping') return location.replace('#/pantry');       // its address before it was renamed
+  if (path === '/pantry') return shoppingPage();
   const m = path.match(/^\/recipe\/(.+)$/);
   const params = new URLSearchParams(query);
   if (!m) return front((params.get('tags') || '').split(',').filter(Boolean), params.get('q') || '');
@@ -382,12 +383,12 @@ app.addEventListener('click', e => {
     (again(1).disabled ? again(-1) : again(1)).focus({ preventScroll: true });
   } else if ('written' in b.dataset) { setServings(open.id, readServings(open.recipe.servings).base); app.querySelector('.round').focus({ preventScroll: true }); }
   else if ('add' in b.dataset) {
-    needMore(open.id); setShopping([...shopping(), open.id]); say('Added to the shopping list');
-    b.closest('p').innerHTML = '<a class="link" href="#/shopping">On your shopping list</a>'; app.querySelector('.tolist a').focus({ preventScroll: true });
+    needMore(open.id); setShopping([...shopping(), open.id]); say('Added to the pantry list');
+    b.closest('p').innerHTML = '<a class="link" href="#/pantry">On your pantry list</a>'; app.querySelector('.tolist a').focus({ preventScroll: true });
   } else if (b.dataset.remove || 'empty' in b.dataset) {
     const before = shopping(), bought = store.get('bought', []), gone = b.dataset.remove;
     setShopping(gone ? before.filter(id => id !== gone) : []); shoppingPage(); app.focus({ preventScroll: true });
-    showToast(gone ? 'Recipe removed' : 'List cleared', 'Undo', () => { setShopping(before); store.set('bought', bought); if (location.hash === '#/shopping') shoppingPage(); });
+    showToast(gone ? 'Recipe removed' : 'List cleared', 'Undo', () => { setShopping(before); store.set('bought', bought); if (location.hash === '#/pantry') shoppingPage(); });
   } else if ('send' in b.dataset) send(b);
   else if (b.classList.contains('peek')) {
     const on = b.closest('section').classList.toggle('peeking'); b.setAttribute('aria-expanded', on);
@@ -424,7 +425,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 /* Settings */
 for (const input of document.querySelectorAll('[name="units"]')) {
   input.checked = input.value === units;
-  input.addEventListener('change', async () => { units = input.value; store.set('units', units); const y = scrollY; if (open) show(); else if (location.hash === '#/shopping') await shoppingPage(); scrollTo(0, y); });
+  input.addEventListener('change', async () => { units = input.value; store.set('units', units); const y = scrollY; if (open) show(); else if (location.hash === '#/pantry') await shoppingPage(); scrollTo(0, y); });
 }
 const themeButton = document.querySelector('.theme'), device = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => (document.documentElement.dataset.theme || (device.matches ? 'dark' : 'light')) === 'dark';
