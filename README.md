@@ -32,6 +32,10 @@ It appears on the site a minute or two later. If something in the file needs fix
 - `related` uses the other recipes' file names, without `.md`.
 - A `## Notes` section at the end is optional.
 
+### Where it goes on the front page
+
+The front page has sections, such as Mains and Sides. A recipe goes in the section of its first matching tag. To choose for yourself, add a line such as `section: Mains` under the tags.
+
 ### Servings
 
 `servings: 4` or `4-6` is a number of people. `12 (skewers)` shows as "Makes 12 skewers". Start with the number, so that people can change it and have the amounts follow. Amounts inside a step's text don't change, so keep them in the lists where you can.
@@ -67,6 +71,10 @@ Edit `conversions.md` to add units, ingredient weights or counted words. If the 
 ## Change the tag groups
 
 Edit `tags.md`.
+
+## Change the front page sections
+
+Edit `sections.md` to rename, reorder or add sections, and to say which tags belong to each.
 
 ## Run it on a computer
 

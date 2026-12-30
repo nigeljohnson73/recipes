@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, rmSync, appendFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { parseRecipe, slug } from '../js/recipe.js';
+import { parseRecipe, slug, parseTagGroups, sectionOf } from '../js/recipe.js';
 import { loadConversions } from '../js/units.js';
 
 // GitHub counts every publish, so the version goes up by itself.
@@ -25,7 +25,7 @@ export function stamp(file, text, build) {
   return text.replaceAll('url(../fonts/', 'url(../../fonts/');      // the style sheet, now one folder further down
 }
 
-export function indexRecipes(files, repo) {
+export function indexRecipes(files, repo, sections = []) {
   const recipes = [], problems = [], related = [];
   for (const file of Object.keys(files).sort()) {
     if (!/\.md$/i.test(file) || file.startsWith('_')) continue;
@@ -37,19 +37,20 @@ export function indexRecipes(files, repo) {
     for (const s of r.steps) for (const i of s.ingredients)
       if (i.type === 'ml' && i.perMl === undefined && i.parts.some(p => p.unit.size > 100 && !['ml', 'l', 'cl', 'dl'].includes(p.unit.id)))
         add('warning', `“${i.raw}” can't be shown in grams. Add “${i.name}” to conversions.md, under “Ingredient weights” or “Measured by volume”.`);
-    recipes.push({ id, file, title: r.title, description: r.description, servings: r.servings, tags: r.tags, minutes: r.minutes, timeIncomplete: r.timeIncomplete, ingredients: [...new Set(r.steps.flatMap(s => s.ingredients.map(i => i.name.toLowerCase())))], version: createHash('sha256').update(files[file]).digest('hex').slice(0, 10) });
+    if (r.section && !sections.some(s => s.name.toLowerCase() === r.section.toLowerCase())) add('warning', `There is no section called “${r.section}”. The ones there are: ${sections.map(s => s.name).join(', ')}.`);
+    recipes.push({ id, file, title: r.title, description: r.description, servings: r.servings, tags: r.tags, section: sectionOf(r, sections), steps: r.steps.length, minutes: r.minutes, timeIncomplete: r.timeIncomplete, ingredients: [...new Set(r.steps.flatMap(s => s.ingredients.map(i => i.name.toLowerCase())))], version: createHash('sha256').update(files[file]).digest('hex').slice(0, 10) });
     related.push([file, r.related]);
   }
   for (const [file, ids] of related) for (const id of ids)
     if (!recipes.some(r => r.id === id)) problems.push({ file, level: 'warning', message: `The related recipe “${id}” was not found.` });
   recipes.sort((a, b) => a.title.localeCompare(b.title));
-  return { repo, recipes, problems };
+  return { repo, sections: [...sections.map(s => s.name), 'Other'], recipes, problems };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const conversionProblems = loadConversions(readFileSync('conversions.md', 'utf8'));
   const files = Object.fromEntries(readdirSync('recipes').filter(f => /\.md$/i.test(f)).map(f => [f, readFileSync(`recipes/${f}`, 'utf8')]));
-  const index = indexRecipes(files, process.env.GITHUB_REPOSITORY || '');
+  const index = indexRecipes(files, process.env.GITHUB_REPOSITORY || '', parseTagGroups(readFileSync('sections.md', 'utf8')));
   index.build = buildInfo(process.env);
   index.problems.unshift(...conversionProblems.map(p => ({ file: 'conversions.md', ...p })));
   rmSync('_site', { recursive: true, force: true }); mkdirSync('_site');

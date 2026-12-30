@@ -1,4 +1,4 @@
-import { parseRecipe, parseTagGroups, formatMinutes, blocks, matches, respell, usedIn, readServings, showServings, forServings, writtenFor, shoppingText } from './recipe.js';
+import { parseRecipe, parseTagGroups, formatMinutes, blocks, matches, respell, usedIn, readServings, showServings, forServings, writtenFor, shoppingText, intoColumns } from './recipe.js';
 import { loadConversions, formatIngredient, addUp, toGather, convertText } from './units.js';
 import { prepare, makePdf } from './pdf.js';
 
@@ -21,8 +21,9 @@ const load = async path => {
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 let units = ['metric', 'uk', 'us'].includes(store.get('units')) ? store.get('units') : 'metric';
-const wide = matchMedia('(min-width: 54rem)');
-let tagsOpen = false;             // phones: whether the tag list is unfolded
+const wide = matchMedia('(min-width: 66rem)'), middling = matchMedia('(min-width: 44rem)');
+let tagsOpen = false;             // whether the full list of tags is showing
+let carrying = null;              // the recipe opened from “Carry on”, which has already said the ticks are wanted
 let index, groups, open = null;   // open: the recipe on screen, { id, file, recipe }
 
 /* Things that sit outside the page: spoken updates, and a message with an action */
@@ -76,6 +77,20 @@ function setServings(id, n) {
 
 /* Front page */
 let find = { tags: [], q: '' };
+let sort = store.get('sort', 'time') === 'name' ? 'name' : 'time';
+const SHORTCUTS = ['quick', 'favourites'];
+const STAR = '<svg class="star" role="img" aria-label="Favourite" viewBox="0 0 20 20"><path d="M10 1.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L10 15.100 4.700 18l1.100-6L1.400 7.800l6-.8z"/></svg>';
+const CHEVRON = '<svg class="chevron" aria-hidden="true" viewBox="0 0 13 9"><path d="M2 2l4.500 4.500L11 2"/></svg>';
+const CROSS = '<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+const columnCount = () => (wide.matches ? 3 : middling.matches ? 2 : 1);
+
+// The recipe someone is part-way through, if they ticked something in the last two days.
+function unfinished() {
+  const going = index.recipes.map(r => ({ r, at: store.get(`at:${r.id}`, 0), done: store.get(`done:${r.id}`, []) }))
+    .map(x => ({ ...x, steps: x.done.filter(k => k.startsWith('s:')).length }))
+    .filter(x => x.done.length && x.steps < x.r.steps && Date.now() - x.at < 48 * HOURS).sort((a, b) => b.at - a.at)[0];
+  return going ? `<a class="going" href="#/recipe/${going.r.id}" data-carrying="${esc(going.r.id)}"><span><b>Carry on:</b> ${esc(going.r.title)}${going.steps ? `, ${going.steps} of ${plural(going.r.steps, 'step')} done` : ''}</span>${CHEVRON}</a>` : '';
+}
 function front(tags, q) {
   open = null; document.title = 'Nosh';
   const used = new Set(index.recipes.flatMap(r => r.tags)), errors = index.problems.filter(p => p.level === 'error');
@@ -85,35 +100,51 @@ function front(tags, q) {
     <div class="find">
       <label class="hidden" for="search">Search recipes and ingredients</label>
       <input id="search" type="search" placeholder="Search recipes or ingredients" autocomplete="off" enterkeyhint="search" value="${esc(q)}">
-      <details class="filter"${wide.matches || tagsOpen ? ' open' : ''}><summary></summary><nav class="tags" aria-label="Filter by tag"></nav>
-        <p class="done"><button class="action" type="button" data-show-results></button></p></details>
+      <div class="chips picks"></div>
     </div>
+    <section id="alltags" class="tray alltags" aria-label="All tags"${tagsOpen ? '' : ' hidden'}><div class="tags"></div><p class="done"><button class="action" type="button" data-show-results></button></p></section>
+    <div class="carry">${unfinished()}</div>
     <section class="results"></section></div>`;
   results(); footer();
 }
-// Everything that depends on the search and the chosen tags. The search box itself is left alone, so typing isn't interrupted.
+// Everything that depends on the search, the chosen tags and the order. The search box itself is left alone, so typing isn't interrupted.
 function results() {
   const { tags: chosen } = find, all = index.recipes;
   const better = all.some(r => matches(r, { q: find.q })) ? null : respell(find.q, all), q = better ?? find.q;
-  const shown = all.filter(r => matches(r, { tags: chosen, q }));
-  const known = new Set(groups.flatMap(g => g.tags)), used = new Set(all.flatMap(r => r.tags));
-  const other = [...used].filter(t => !known.has(t)).sort();
-  const sections = [...groups, { name: 'Other', tags: other }].map(g => ({ ...g, tags: g.tags.filter(t => used.has(t)) })).filter(g => g.tags.length);
-  const chip = t => {
-    const on = chosen.includes(t), any = all.some(r => matches(r, { q, tags: [...chosen, t] }));
-    return `<li><button class="chip" type="button" data-tag="${esc(t)}" aria-pressed="${on}"${!on && !any ? ' disabled' : ''}>${esc(t)}</button></li>`;
+  const shown = all.filter(r => matches(r, { tags: chosen, q }));          // the list arrives in A–Z order
+  if (sort === 'time') shown.sort((a, b) => a.minutes - b.minutes);
+  const used = new Set(all.flatMap(r => r.tags)), known = new Set(groups.flatMap(g => g.tags));
+  const tagGroups = [...groups, { name: 'Other', tags: [...used].filter(t => !known.has(t)).sort() }].map(g => ({ ...g, tags: g.tags.filter(t => used.has(t)) })).filter(g => g.tags.length);
+  const chip = (t, name = t) => {
+    const on = chosen.includes(t), any = on || all.some(r => matches(r, { q, tags: [...chosen, t] }));
+    return `<button class="chip" type="button" data-tag="${esc(t)}" aria-pressed="${on}"${any ? '' : ' disabled'}>${esc(name)}</button>`;
   };
   const about = [q.trim() && `matching “${q.trim()}”`, chosen.length && `tagged ${chosen.join(' and ')}`].filter(Boolean).join(', ');
-  const title = about ? `${plural(shown.length, 'recipe')} ${about}` : 'All recipes';
-  app.querySelector('.filter summary').textContent = `Filter by tag${chosen.length ? ` (${chosen.length} chosen)` : ''}`;
-  app.querySelector('.tags').innerHTML = sections.map(g => `<section><h2>${esc(g.name)}</h2><ul class="chips">${g.tags.map(chip).join('')}</ul></section>`).join('');
-  app.querySelector('[data-show-results]').textContent = shown.length ? `Show ${plural(shown.length, 'recipe')}` : 'No recipes match';
+  const count = plural(shown.length, 'recipe');
+
+  app.querySelector('.picks').innerHTML = `${SHORTCUTS.filter(t => used.has(t)).map(t => chip(t, t[0].toUpperCase() + t.slice(1))).join('')}
+    <button class="chip" type="button" data-all-tags aria-expanded="${tagsOpen}" aria-controls="alltags">All tags${CHEVRON}</button>
+    ${chosen.filter(t => !SHORTCUTS.includes(t)).map(t => `<button class="chip picked" type="button" data-tag="${esc(t)}" aria-label="Remove ${esc(t)}">${esc(t)}${CROSS}</button>`).join('')}`;
+  app.querySelector('.tags').innerHTML = tagGroups.map(g => `<section><h2>${esc(g.name)}</h2><div class="chips">${g.tags.map(t => chip(t)).join('')}</div></section>`).join('');
+  app.querySelector('[data-show-results]').textContent = shown.length ? `Show ${count}` : 'No recipes match';
+  app.querySelector('.carry').hidden = !!about;
+
+  const line = r => {
+    const cut = r.title.lastIndexOf(' ') + 1, uses = usedIn(r, q);         // the star stays on the same line as the last word
+    return `<li><a href="#/recipe/${r.id}"><span class="name">${esc(r.title.slice(0, cut))}<span class="last">${esc(r.title.slice(cut))}${r.tags.includes('favourites') ? STAR : ''}</span>${uses ? `<span class="uses-it">Uses ${esc(uses)}</span>` : ''}</span><span class="time">${formatMinutes(r.minutes)}${r.timeIncomplete ? '+' : ''}</span></a></li>`;
+  };
+  const sections = index.sections.map(name => ({ name, items: shown.filter(r => r.section === name) })).filter(s => s.items.length);
+  const order = (key, name) => `<label><input type="radio" name="sort" value="${key}"${sort === key ? ' checked' : ''}><span>${name}</span></label>`;
   app.querySelector('.results').innerHTML = `
-    <div class="found"><h1 tabindex="-1">${esc(title)}</h1>${about ? '<button class="link" type="button" data-clear>Clear</button>' : ''}</div>
+    <div class="found"><h1 tabindex="-1">${esc(count)}${q.trim() ? ` matching “${esc(q.trim())}”` : ''}</h1>${about ? '<button class="link" type="button" data-clear>Clear</button>' : ''}
+      <fieldset class="units order"><legend class="hidden">Order within each section</legend>${order('time', 'Quickest')}${order('name', 'A–Z')}</fieldset></div>
     ${better ? `<p class="respelt">Nothing matches “${esc(find.q.trim())}”, so this is for “${esc(better)}”.</p>` : ''}
-    <ul class="list">${shown.map(r => { const used = usedIn(r, q); return `<li><a href="#/recipe/${r.id}"><strong>${esc(r.title)}</strong><span class="time">${formatMinutes(r.minutes)}${r.timeIncomplete ? '+' : ''}</span><span class="what">${esc(r.description)}${used ? ` <b>Uses ${esc(used)}.</b>` : ''}</span><span class="yield">${esc(makes(r))}</span></a></li>`; }).join('')}</ul>
+    <div class="contents">${intoColumns(sections, columnCount()).map(c => `<div>${c.map(s => `<section><h2>${esc(s.name)}</h2><ul class="list">${s.items.map(line).join('')}</ul></section>`).join('')}</div>`).join('')}</div>
     ${all.length ? shown.length ? '' : '<p class="message">Nothing matches. Try fewer words, or clear the search and tags.</p>' : '<p class="message">There are no recipes yet. Add one to the recipes folder and it will appear here.</p>'}`;
-  return title;
+  return about ? `${count} ${about}` : 'All recipes';
+}
+function showTags(on) {
+  tagsOpen = on; app.querySelector('#alltags').hidden = !on; app.querySelector('[data-all-tags]').setAttribute('aria-expanded', on);
 }
 function refind(change) {
   find = { ...find, ...change };
@@ -273,7 +304,7 @@ function about() {
       <p><strong>Android:</strong> open the site in Chrome, tap the ⋮ menu, then Add to Home screen or Install app.</p>
       <p>It keeps a copy of every recipe, so it works without a signal.</p></div></section>
     ${index.repo ? `<section class="part"><h2>Look after it</h2>
-      <ul class="related"><li><a href="https://github.com/${esc(index.repo)}/edit/main/conversions.md">Edit conversions</a></li><li><a href="https://github.com/${esc(index.repo)}/edit/main/tags.md">Edit tag groups</a></li></ul></section>` : ''}
+      <ul class="related"><li><a href="https://github.com/${esc(index.repo)}/edit/main/conversions.md">Edit conversions</a></li><li><a href="https://github.com/${esc(index.repo)}/edit/main/tags.md">Edit tag groups</a></li><li><a href="https://github.com/${esc(index.repo)}/edit/main/sections.md">Edit front page sections</a></li></ul></section>` : ''}
     <section class="part"><h2>Version</h2>
       <div class="prose"><p><strong>${esc(b.version)}</strong>, published ${when}${index.repo && b.commit ? ` (<a href="https://github.com/${esc(index.repo)}/commit/${esc(b.commit)}">see what changed</a>)` : ''}</p></div></section>
   </article>`;
@@ -304,7 +335,7 @@ async function footer(file) {
 
 /* Moving around */
 let shownHash = null;             // the page on screen, as opposed to one still loading
-async function route() { await go(); shownHash = location.hash; stayAwake(); }
+async function route() { document.body.classList.toggle('at-front', /^(#\/?)?(\?|$)/.test(location.hash)); await go(); shownHash = location.hash; stayAwake(); }
 async function go() {
   const hash = location.hash.slice(1) || '/', [path, query = ''] = hash.split('?');
   if (path === '/about') return about();
@@ -325,7 +356,8 @@ async function go() {
     clearTimeout(slow);
     if (location.hash.slice(1) !== hash) return;     // moved on while it was loading
     // Ticks from a while ago are probably from the last time this was cooked.
-    const ask = store.get(`done:${entry.id}`, []).length > 0 && Date.now() - store.get(`at:${entry.id}`, 0) > 3 * HOURS;
+    const ask = carrying !== entry.id && store.get(`done:${entry.id}`, []).length > 0 && Date.now() - store.get(`at:${entry.id}`, 0) > 3 * HOURS;
+    carrying = null;
     open = { id: entry.id, file: entry.file, recipe, ask }; show();
     prepare().catch(() => { /* tried again when the button is tapped */ });
   } catch { clearTimeout(slow); if (location.hash.slice(1) === hash) problem('This recipe couldn’t be loaded. Check your connection.', true); }
@@ -348,9 +380,11 @@ addEventListener('scroll', () => { if (shownHash === location.hash) places[shown
 addEventListener('pagehide', () => { try { sessionStorage.setItem('places', JSON.stringify(places)); } catch { /* not saved */ } });
 addEventListener('click', e => {
   const a = e.target.closest?.('a[href^="#"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  carrying = a.dataset.carrying || null;
   if (a.hash === location.hash) scrollTo(0, 0); else followed = true;      // already there: just go back to the top
 }, true);
 addEventListener('hashchange', async () => {
+  if (!index) return;              // still starting up: the first page shown will be the one now asked for
   const link = followed; followed = false; hideToast();
   await route();
   if (link) { scrollTo(0, 0); app.focus({ preventScroll: true }); } else scrollTo(0, places[location.hash] || 0);
@@ -370,13 +404,14 @@ document.addEventListener('visibilitychange', stayAwake);
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tag) {
-    const t = b.dataset.tag;
+    const t = b.dataset.tag, inPanel = !!b.closest('#alltags');
     refind({ tags: find.tags.includes(t) ? find.tags.filter(x => x !== t) : [...find.tags, t] });
-    app.querySelector(`[data-tag="${CSS.escape(t)}"]`)?.focus({ preventScroll: true });
+    (app.querySelector(`${inPanel ? '#alltags' : '.picks'} [data-tag="${CSS.escape(t)}"]`) || app.querySelector('[data-all-tags]')).focus({ preventScroll: true });
+  } else if ('allTags' in b.dataset) { showTags(!tagsOpen);
   } else if ('clear' in b.dataset) {
     app.querySelector('#search').value = ''; refind({ tags: [], q: '' }); app.querySelector('.found h1').focus({ preventScroll: true });
   } else if ('showResults' in b.dataset) {
-    tagsOpen = false; app.querySelector('.filter').open = false; scrollTo(0, 0); app.querySelector('.found h1').focus({ preventScroll: true });
+    showTags(false); scrollTo(0, 0); app.querySelector('.found h1').focus({ preventScroll: true });
   }
   else if (b.dataset.jump) document.getElementById(b.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   else if ('share' in b.dataset) share(b);
@@ -425,8 +460,11 @@ app.addEventListener('change', e => {
   saveTicks(done); afterTicks();
 });
 
-app.addEventListener('toggle', e => { if (e.target.matches('.filter') && !wide.matches) tagsOpen = e.target.open; }, true);
-wide.addEventListener('change', () => { const f = app.querySelector('.filter'); if (f) f.open = wide.matches || tagsOpen; });
+app.addEventListener('change', e => {
+  if (e.target.name !== 'sort') return;
+  sort = e.target.value; store.set('sort', sort); results(); app.querySelector(`[name="sort"][value="${sort}"]`).focus({ preventScroll: true });
+});
+for (const size of [wide, middling]) size.addEventListener('change', () => { if (app.querySelector('.front')) results(); });
 
 /* Installed app: keep a copy on the device for when there is no signal */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* works online without it */ });

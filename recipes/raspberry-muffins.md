@@ -3,6 +3,7 @@ title: Raspberry and white chocolate muffins
 description: Lovely and moist. Make with the lemon sugar topping.
 servings: 12
 tags: [snacks, desserts, favourites, baking, chocolate, vegetarian]
+section: Sweet things
 related: [lemon-sugar-topping]
 ---
 

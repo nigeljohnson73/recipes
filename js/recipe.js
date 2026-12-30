@@ -21,7 +21,7 @@ const list = v => (Array.isArray(v) ? v : (v || '').replace(/^\[|\]$/g, '').spli
 export function parseRecipe(source) {
   const problems = [], error = message => problems.push({ level: 'error', message }), warn = message => problems.push({ level: 'warning', message });
   const text = source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trimStart();
-  const out = { title: '', description: '', servings: '', tags: [], related: [], steps: [], notes: '', minutes: 0, timeIncomplete: false, problems };
+  const out = { title: '', description: '', servings: '', section: '', tags: [], related: [], steps: [], notes: '', minutes: 0, timeIncomplete: false, problems };
   const top = text.match(/^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/);
   if (!top) { error('The file should start with a block of details between two lines of three dashes (---).'); return out; }
 
@@ -32,7 +32,7 @@ export function parseRecipe(source) {
     else if (pair) { last = pair[1].toLowerCase(); meta[last] = pair[2].trim(); }
   }
   const words = k => (typeof meta[k] === 'string' ? unquote(meta[k]) : '');
-  out.title = words('title'); out.description = words('description'); out.servings = words('servings');
+  out.title = words('title'); out.description = words('description'); out.servings = words('servings'); out.section = words('section');
   out.tags = [...new Set(list(meta.tags).map(t => t.toLowerCase()))]; out.related = list(meta.related).map(slug);
   if (!out.title) error('There is no title. Add a line such as “title: Tomato soup” at the top.');
   if (!out.servings) error('There are no servings. Add a line such as “servings: 4” at the top.');
@@ -133,6 +133,19 @@ export function respell(q, recipes) {
 export function usedIn(r, q) {
   const seen = plain([r.title, r.description, ...r.tags].join(' ')), hidden = plain(q).split(/\s+/).filter(w => w && !seen.includes(w));
   return [...new Set(hidden.map(w => (r.ingredients || []).find(i => plain(i).includes(w))).filter(Boolean))].join(' and ');
+}
+
+// Where a recipe goes on the front page: the section it names, or the one its first matching tag belongs to.
+export function sectionOf(r, sections) {
+  const named = r.section && sections.find(s => s.name.toLowerCase() === r.section.toLowerCase());
+  const tag = r.tags.find(t => sections.some(s => s.tags.includes(t)));
+  return (named || sections.find(s => s.tags.includes(tag)))?.name ?? 'Other';
+}
+// Shares the sections between columns: each goes in the shortest so far, so the first few run across the top in order.
+export function intoColumns(sections, n) {
+  const columns = Array.from({ length: n }, () => []), height = c => c.reduce((t, s) => t + s.items.length + 1.5, 0);
+  for (const s of sections) columns.reduce((a, b) => (height(b) < height(a) ? b : a)).push(s);
+  return columns;
 }
 
 export function parseTagGroups(md) {

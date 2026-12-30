@@ -27,4 +27,7 @@
 
 - GitHub can serve an old copy of a file for ten minutes, and ignores `?v=`, so each version's files are published in a folder of their own (`v1.23/`). About shows the version of the page itself, not of the recipe list.
 
+- The front page is a contents page: every recipe on one line, in sections from `sections.md`, quickest first or A–Z (remembered per device). On wide screens each section goes in the shortest of three columns. The full tag list opens from "All tags"; `quick` and `favourites` have buttons of their own.
+- "Carry on" shows the latest recipe with ticks from the last two days and steps still to do.
+
 **Not included:** accounts, timers.
