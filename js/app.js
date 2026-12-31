@@ -1,4 +1,4 @@
-import { parseRecipe, parseTagGroups, formatMinutes, blocks, matches, respell, usedIn, readServings, showServings, forServings, writtenFor, shoppingText, intoColumns } from './recipe.js';
+import { parseRecipe, parseTagGroups, formatMinutes, blocks, matches, respell, usedIn, readServings, showServings, forServings, writtenFor, shoppingText, listonicItems, intoColumns } from './recipe.js';
 import { loadConversions, formatIngredient, addUp, toGather, convertText } from './units.js';
 import { prepare, makePdf } from './pdf.js';
 
@@ -272,7 +272,7 @@ async function shoppingPage() {
     <ul class="menu">${entries.map(e => `<li><a href="#/recipe/${e.id}">${esc(e.title)}</a>${stepper(e, e.title)}<button class="link" type="button" data-remove="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">Remove</button></li>`).join('')}</ul>
     <section class="part"><h2>Gather these</h2>
       <div class="totals">${[items.slice(0, half), items.slice(half)].map(list => `<ul class="items">${list.map(i => `<li><label><input type="checkbox" data-buy="${esc(i.key)}"${bought.has(i.key) ? ' checked' : ''}>${words(i)}</label></li>`).join('')}</ul>`).join('')}</div></section>
-    <p class="actions"><button class="action" type="button" data-send>${sendLabel}</button><button class="link" type="button" data-empty>Clear the list</button></p></article>`;
+    <p class="actions"><button class="action" type="button" data-send>${sendLabel}</button><button class="action" type="button" data-listonic>${LISTONIC}</button><button class="link" type="button" data-empty>Clear the list</button></p></article>`;
   footer();
 }
 const sendLabel = navigator.share ? 'Send the list' : 'Copy the list';
@@ -284,6 +284,44 @@ async function send(button) {
   if (navigator.share) { try { await navigator.share({ title: 'From the pantry', text }); } catch { /* closed without sharing */ } return; }
   try { await navigator.clipboard.writeText(text); button.textContent = 'List copied'; } catch { button.textContent = 'Couldn’t copy the list'; }
   setTimeout(() => { button.textContent = sendLabel; }, 3000);
+}
+
+/* Listonic: its own button (buttons.listonic.com) makes the link, kept out of sight behind ours. Nothing of Listonic's is
+   loaded, and nothing is sent to it, until ours is tapped. */
+const LISTONIC = 'Add to Listonic';
+let listonic = null;              // { items, button }: the last link made, and what it was made for
+const soon = (promise, ms = 10000) => Promise.race([promise, new Promise((_, no) => setTimeout(no, ms, new Error('too slow')))]);
+function loadListonic() {
+  if (window.ListonicButton) return Promise.resolve();
+  return new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://embed.listonic.com/v1/listonic-button.min.js'; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('not loaded')); };
+    document.head.append(s);
+  });
+}
+async function sendToListonic(b) {
+  const say3 = text => { b.textContent = text; say(text); setTimeout(() => { if (b.textContent === text) b.textContent = LISTONIC; }, 3000); };
+  const entries = shopping().map(id => index.recipes.find(r => r.id === id)), bought = new Set(store.get('bought', []));
+  const items = listonicItems(shoppingItems(entries).filter(i => !bought.has(i.key)));
+  if (!items) return say3('Everything is ticked off');
+  if (listonic?.items !== items) {
+    b.disabled = true; b.textContent = 'Opening Listonic…';
+    const button = document.createElement('div');
+    try {
+      await soon(loadListonic());
+      listonic?.button.remove(); listonic = null;
+      button.className = 'listonic-button'; button.hidden = true; button.style.display = 'none';
+      button.dataset.items = items; button.dataset.name = 'Nosh';
+      document.body.append(button);
+      await soon(window.ListonicButton.initButton(button));
+      if (/Android/i.test(navigator.userAgent) && !button.querySelector('a')) throw new Error('no link');
+      listonic = { items, button };
+    } catch { button.remove(); b.disabled = false; return say3('Couldn’t reach Listonic'); }
+    b.disabled = false;
+  }
+  if (!b.isConnected) return;     // left the page while it was getting ready
+  b.textContent = 'Open Listonic';    // stays, in case the browser stopped it from opening by itself
+  (listonic.button.querySelector('a') || listonic.button).click();
 }
 
 /* About page */
@@ -434,13 +472,14 @@ app.addEventListener('click', e => {
     setShopping(gone ? before.filter(id => id !== gone) : []); shoppingPage(); app.focus({ preventScroll: true });
     showToast(gone ? 'Recipe removed' : 'List cleared', 'Undo', () => { setShopping(before); store.set('bought', bought); if (location.hash === '#/pantry') shoppingPage(); });
   } else if ('send' in b.dataset) send(b);
+  else if ('listonic' in b.dataset) sendToListonic(b);
   else if (b.classList.contains('peek')) {
     const on = b.closest('section').classList.toggle('peeking'); b.setAttribute('aria-expanded', on);
   }
 });
 app.addEventListener('change', e => {
   const { key, buy } = e.target.dataset, on = e.target.checked;
-  if (buy) { const b = new Set(store.get('bought', [])); if (on) b.add(buy); else b.delete(buy); return store.set('bought', [...b]); }
+  if (buy) { const b = new Set(store.get('bought', [])); if (on) b.add(buy); else b.delete(buy); store.set('bought', [...b]); app.querySelector('[data-listonic]').textContent = LISTONIC; return; }
   if (!key || !open) return;
   hideToast();
   const done = new Set(store.get(`done:${open.id}`, [])), section = e.target.closest('.part, .step');

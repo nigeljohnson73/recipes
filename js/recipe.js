@@ -82,6 +82,8 @@ export function forServings(recipe, n) {
   return { ...recipe, steps: recipe.steps.map(s => ({ ...s, ingredients: s.ingredients.map(i => scale(i, n / base)) })) };
 }
 export const shoppingText = (recipes, items) => ['From the pantry', ...recipes.map(r => `${r.title} (${r.servings})`), '', ...items.map(i => `• ${[i.amount, i.name].filter(Boolean).join(' ')}${i.prep ? ` (${i.prep})` : ''}`)].join('\n');
+// The same items for Listonic's button, which splits them at commas and allows links inside them.
+export const listonicItems = items => items.map(i => `${[i.amount, i.name].filter(Boolean).join(' ')}${i.prep ? ` (${i.prep})` : ''}`.replace(/[,<>]/g, '').replace(/\s+/g, ' ').trim()).join(', ');
 
 // The text of a step or note, as headings, paragraphs and lists.
 export function blocks(text) {

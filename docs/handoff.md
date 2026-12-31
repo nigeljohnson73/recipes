@@ -2,7 +2,7 @@
 
 Everything a new chat needs to carry on with this project. **Read this first, and update it in the same commit as any change that makes a line here untrue.**
 
-Last updated: 30 December 2026, at version 1.29.
+Last updated: 31 December 2026, at version 1.30.
 
 ## What it is
 
@@ -87,6 +87,7 @@ A push to `main` publishes the site in about a minute, through `.github/workflow
 **Pantry list** (was called the shopping list, and still is in the code)
 - The page is "From the pantry", the button "Add to pantry list", the list "Gather these".
 - It adds up several recipes and shows **exact** amounts, not rounded up. Water is left out.
+- "Add to Listonic" sends what isn't ticked off to the Listonic app, using Listonic's own free button script (buttons.listonic.com). Listonic can't receive shared text, so "Send the list" doesn't reach it. It is one way only, amounts are part of each item's name, and nothing is loaded from or sent to Listonic until the button is tapped.
 - The number of servings is shared with the recipe page. Asking for more unticks what is needed again.
 
 **Look**
@@ -120,6 +121,6 @@ The scripts used for steps 2 and 3 were throwaway ones and are not in the reposi
 
 - Satay chicken and peanut sauce are tagged `chinese`. Changing them to `indonesian` was suggested; not decided.
 - The poached eggs recipe has room-temperature times for UK Medium and Large eggs, but no fridge-cold time for Large.
-- Never tried on a real phone: the screen staying on, the picture WhatsApp shows with a link, and "Send the list".
+- Never tried on a real phone: the screen staying on, the picture WhatsApp shows with a link, "Send the list", and "Add to Listonic" opening the app.
 - `npm test` could be added to the publishing workflow.
 - Not included, by choice so far: timers and accounts.

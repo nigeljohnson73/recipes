@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import './setup.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { parseIngredient as p, formatIngredient as f, addUp, scale, toGather } from '../js/units.js';
-import { parseRecipe, readServings, showServings, forServings, shoppingText } from '../js/recipe.js';
+import { parseRecipe, readServings, showServings, forServings, shoppingText, listonicItems } from '../js/recipe.js';
 const by = (line, n, sys = 'metric') => { const r = f(scale(p(line), n), sys); return [r.amount, r.name].filter(Boolean).join(' '); };
 
 test('scaling changes every kind of amount', () => {
@@ -52,3 +52,6 @@ test('the pantry list shows exact amounts, and leaves out tap water', () => {
   const buy = lines => toGather(lines.map(l => scale(p(l), 1.25)), 'metric').map(i => [i.amount, i.name].filter(Boolean).join(' '));
   assert.deepEqual(buy(['1 shallot', '1 x 400 g tin tomatoes', '100 g butter', '100 ml cold water', '500 ml water, boiling', '100 ml coconut water']), ['1¼ shallots', '1¼ × 400 g tins tomatoes', '125 g butter', '125 ml coconut water']);
 });
+test('the pantry list for Listonic is one comma between items and none inside them', () => assert.equal(
+  listonicItems([{ amount: '500 g', name: 'chicken thighs', prep: '' }, { amount: '', name: 'salt, flaky', prep: '' }, { amount: '20 g', name: 'gouda <b>', prep: 'optional' }]),
+  '500 g chicken thighs, salt flaky, 20 g gouda b (optional)'));

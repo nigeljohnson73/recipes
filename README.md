@@ -53,7 +53,7 @@ Write in metric, UK or US units: `200 g`, `1 lb 4 oz`, `1 1/2 cups`, `2-3`, `2 x
 
 ## Gather ingredients for several recipes
 
-Choose **Add to pantry list** on each recipe, then **Pantry** at the top. The list is kept on that device; **Send the list** shares what is still to get.
+Choose **Add to pantry list** on each recipe, then **Pantry** at the top. The list is kept on that device; **Send the list** shares what is still to get. **Add to Listonic** opens the same items in the Listonic shopping app, where you pick a list to add them to.
 
 ## Share or print a recipe
 
