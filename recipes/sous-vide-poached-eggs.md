@@ -9,10 +9,10 @@ tags: [breakfast, vegetarian, sous vide, eggs]
 
 Preheat your immersion circulator bath to 75 °C.
 
-## Cook the eggs (13 min)
+## Cook the eggs (15 min)
 - 2 UK large eggs, uncracked, at room temperature.
 
-Gently lower the eggs into the water with a slotted spoon. Set a separate kitchen timer for 15 minutes.
+Gently lower the eggs into the water with a slotted spoon. Set a kitchen timer.
 
 ## Chill (3 min)
 - ice, for an ice bath
